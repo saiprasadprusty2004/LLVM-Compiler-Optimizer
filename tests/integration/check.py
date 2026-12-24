@@ -25,7 +25,7 @@ def report(folder):
 
 
 def check(tmp):
-    assert "llvm-optimizer 1.4 / LLVM 23" in run(CLI, "--version").stdout
+    assert "llvm-optimizer 1.5 / LLVM 23" in run(CLI, "--version").stdout
     scalar = ["fold", "simplify", "sccp", "licm", "dce", "strength-reduction", "tile"]
     loops = ["vectorize", "unroll"]
     order = scalar + ["llvm-o2"] + loops

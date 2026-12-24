@@ -1,0 +1,205 @@
+{
+  "version": "llvm-optimizer 1.5 / LLVM 23.1.8",
+  "first_seed": 1500,
+  "requested": 12,
+  "variants": [
+    "baseline",
+    "optimized",
+    "o2",
+    "combined"
+  ],
+  "passed": 12,
+  "words_per_variant": 9834,
+  "programs_by_pass": {
+    "licm": 4,
+    "strength-reduction": 8,
+    "unroll": 10,
+    "dce": 2,
+    "fold": 2,
+    "sccp": 2,
+    "simplify": 1,
+    "tile": 2,
+    "vectorize": 4,
+    "interleave-hint": 2,
+    "share-shuffles": 2,
+    "prefetch": 2
+  },
+  "status": "passed",
+  "cases": [
+    {
+      "seed": 1500,
+      "family": "scalar-c",
+      "flags": [],
+      "words": 128,
+      "sha256": "3840e7e9bb3ce6fba996be758ad110cfeb58e47c7976102a242b293e87190ad7",
+      "active": [
+        "licm",
+        "strength-reduction",
+        "unroll"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1501,
+      "family": "scalar-ir",
+      "flags": [],
+      "words": 128,
+      "sha256": "164d5d76c40c9427b48e20d3ba2d70ebf22ab45ca52dedea5b94d00d17067103",
+      "active": [
+        "dce",
+        "fold",
+        "licm",
+        "sccp",
+        "simplify",
+        "strength-reduction"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1502,
+      "family": "matrix",
+      "flags": [],
+      "words": 192,
+      "sha256": "df0a9a22f32307c6c397d79dbf846dea09150ebf6282f97de02cde9036d06073",
+      "active": [
+        "strength-reduction",
+        "tile",
+        "unroll",
+        "vectorize"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1503,
+      "family": "rows",
+      "flags": [
+        "--march=native"
+      ],
+      "words": 3072,
+      "sha256": "316019849b36f270f639c600121615068b1543a54a74a0d9484e6dd0ff07ee64",
+      "active": [
+        "interleave-hint",
+        "strength-reduction",
+        "unroll"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1504,
+      "family": "stencil",
+      "flags": [
+        "--march=native"
+      ],
+      "words": 280,
+      "sha256": "a23615c98f71542a542ae01fc55470bf822bd183860c026f6f24815e98589144",
+      "active": [
+        "share-shuffles",
+        "unroll"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1505,
+      "family": "indirect",
+      "flags": [
+        "--march=native",
+        "--single-thread"
+      ],
+      "words": 1025,
+      "sha256": "5643927d2db8cd1f8ce096514a64bfe303fac9ad60c31dde3a513a3e4eef3c8a",
+      "active": [
+        "prefetch",
+        "unroll",
+        "vectorize"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1506,
+      "family": "scalar-c",
+      "flags": [],
+      "words": 128,
+      "sha256": "478993fe616e058025037d7db9e27384c89abe53133704b12369af43c7163dda",
+      "active": [
+        "licm",
+        "strength-reduction",
+        "unroll"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1507,
+      "family": "scalar-ir",
+      "flags": [],
+      "words": 128,
+      "sha256": "c687097e481d156797b7a5bdac56ab7bae6e8f4eeb48fa8c5f24e2f794eb7d07",
+      "active": [
+        "dce",
+        "fold",
+        "licm",
+        "sccp",
+        "strength-reduction"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1508,
+      "family": "matrix",
+      "flags": [],
+      "words": 384,
+      "sha256": "018d470e532944807d1fd1e55aef56b28d0df3a0029ce737e19db540a1a7666e",
+      "active": [
+        "strength-reduction",
+        "tile",
+        "unroll",
+        "vectorize"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1509,
+      "family": "rows",
+      "flags": [
+        "--march=native"
+      ],
+      "words": 3072,
+      "sha256": "4b5bd6c05b4ce82be324712afaa3b17490e72201cdd9722d23a58ce61e8f9d3d",
+      "active": [
+        "interleave-hint",
+        "strength-reduction",
+        "unroll"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1510,
+      "family": "stencil",
+      "flags": [
+        "--march=native"
+      ],
+      "words": 272,
+      "sha256": "71b27591978837c9719628e4aea04c6a4940ea28201de9fa14bc1fd1f0a1b119",
+      "active": [
+        "share-shuffles",
+        "unroll"
+      ],
+      "status": "passed"
+    },
+    {
+      "seed": 1511,
+      "family": "indirect",
+      "flags": [
+        "--march=native",
+        "--single-thread"
+      ],
+      "words": 1025,
+      "sha256": "d68991c8c9661c779a2e33a65908a1a52a67013dec49441090af33803de288a6",
+      "active": [
+        "prefetch",
+        "unroll",
+        "vectorize"
+      ],
+      "status": "passed"
+    }
+  ]
+}

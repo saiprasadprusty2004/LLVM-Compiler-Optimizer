@@ -4,6 +4,22 @@
 
 Inspect optimization passes, build an executable, and compare four pipelines from one C, C++ or LLVM IR file. The C++20 optimizer uses LLVM 23 and writes offline HTML and JSON reports.
 
+## v1.5 · Randomized differential testing
+
+**72 generated programs passed across all four pipelines.** The Windows release run compared 60,028 output values per pipeline with independent Python calculations. All 240,112 comparisons matched. Seeds 1500–1571 generated 12 distinct programs in each of six families using Python 3.12.2 and LLVM 23.1.8.
+
+[Test guide](tests/differential/README.md) · [Generator](tests/differential/generate.py) · [12 fixed seeds](docs/differential-v15/fixed.json) · [60 additional seeds](docs/differential-v15/extended.json)
+
+Randomized C, C++ and LLVM IR programs exercise integer wraparound, branches, loop boundaries, matrix tiling, two-buffer updates, vector shuffles and indirect lookups. The Python check catches shared incorrect results even when the four executables agree. The Windows runs recorded tiling, shuffle sharing, prefetching and interleave hints in 12 programs each. These are bounded correctness checks.
+
+```sh
+ctest --test-dir build -R differential --output-on-failure
+python tests/differential/run.py build/llvm-optimizer --seed 1512 --count 60
+python tests/differential/run.py build/llvm-optimizer --seed 1517 --count 1
+```
+
+On Windows use `build/llvm-optimizer.exe` in the Python commands. CTest runs 12 fixed seeds. GitHub Actions adds six new seeds per workflow run. On a failure the runner prints a replay command and keeps the source, expected output, logs and available IR. The [test guide](tests/differential/README.md) explains how to inspect the first difference.
+
 ## v1.4 · Shared SIMD shuffles, indirect prefetching and loop interleaving
 
 [Offline report](docs/native-v14/comparison.html) · [Paired results](docs/native-v14/summary.json) · [Reproduce the study](benchmarks/suite/README.md) · [Pass implementation](src/passes/Native.cpp) · [Safety and cost checks](docs/design.md#native-loop-optimizations-in-v14)

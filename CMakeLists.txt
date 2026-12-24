@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(LLVMCompilerOptimizer VERSION 1.4.0 LANGUAGES C CXX)
+project(LLVMCompilerOptimizer VERSION 1.5.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -59,4 +59,12 @@ if(BUILD_TESTING)
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/check.py"
     "$<TARGET_FILE:llvm-optimizer>" "${FILECHECK_BIN}")
   set_tests_properties(integration PROPERTIES TIMEOUT 180)
+  add_test(NAME differential COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/differential/run.py"
+    "$<TARGET_FILE:llvm-optimizer>" --seed 1500 --count 12
+    --require-pass fold --require-pass sccp --require-pass tile --require-pass strength-reduction
+    --out "${CMAKE_CURRENT_BINARY_DIR}/differential")
+  set_tests_properties(differential PROPERTIES TIMEOUT 300)
+  add_test(NAME differential_harness COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/differential/test_harness.py")
 endif()

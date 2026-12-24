@@ -22,3 +22,23 @@ jobs:
           cmake --build build --parallel 2
       - name: Check reports and program behavior
         run: ctest --test-dir build --output-on-failure
+      - name: Exercise six fresh seeds per workflow run
+        run: |
+          python3 tests/differential/run.py build/llvm-optimizer \
+            --seed "$((3000 + 6 * GITHUB_RUN_NUMBER))" --count 6 --out build/differential
+      - name: Preserve differential test failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: differential-diagnostics
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            build/differential/**/*.json
+            build/differential/**/*.log
+            build/differential/**/*.txt
+            build/differential/**/*.c
+            build/differential/**/*.cpp
+            build/differential/**/*.ll
+            build/differential/**/*.stdout
+            build/differential/**/*.stderr

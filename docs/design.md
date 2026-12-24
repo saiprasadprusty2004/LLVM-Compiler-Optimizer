@@ -84,6 +84,8 @@ After one warm-up for each executable, the runner rotates the starting variant e
 
 ## Tests
 
+The [v1.5 differential suite](../tests/differential/README.md) generates complete programs from isolated seeds. Each program passes through the same CLI and four pipelines as a benchmark. The Python runner checks all four captured results against independent calculations, including cases where all four binaries could agree on a wrong answer. Each run saves the generated sources, expected values, source hashes and observed pass activity. Fixed seeds support regression testing and GitHub Actions adds a rotating set. A failure stops the run and reports the seed for isolated replay.
+
 The loop fixtures check vector operations, preservation of volatile stores, full unrolling and explicit unroll suppression. The integration suite checks the 510-cell row including its scalar tail at multiple iteration counts. The strength-reduction tests cover power-of-two arithmetic and exclusions.
 
 [CTest runs the integration suite](../tests/integration/check.py) in a temporary path containing spaces. [FileCheck fixtures](../tests/ir) check both transformations and operations that must stay in place. Additional tests cover all 256 values of a small unsigned byte function, both sides of a runtime branch, loops of zero, one and five iterations, malformed IR, a missing entry point, output directory collisions, C and C++ linkage, and a deliberate mismatch between benchmark variants.
