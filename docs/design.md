@@ -26,6 +26,32 @@ Both the extended pipeline and the standard O2 pipeline get a target machine for
 
 A rewrite counts an instruction replacement, hoist, branch fold or dead instruction deletion. Removing an unreachable block may remove several instructions in one rewrite. The verifier checks IR structure. Runtime checks address behavior on concrete inputs.
 
+## Native loop optimizations in v1.4
+
+[Native.cpp](../src/passes/Native.cpp) uses loop structure and target information, independent of source filenames and symbols. The three optimizations require `--march=native`, x86-64 with 64-bit indices, AVX2 on the host and at least 256-bit fixed-width vectors in LLVM's target model. They skip cold, size-optimized, optnone and ASan, MSan or TSan functions. `--no-native-passes` retains v1.3 targeting and tiling. The portable, five-pass, prepared and standard LLVM O2 paths keep their previous behavior.
+
+### Interleaving a two-buffer update
+
+The combined pipeline inserts a function pass at the start of vectorization inside LLVM O2. Custom runs it after loop preparation. The pass looks for a single-block loop of up to 24 instructions with two simple i32 loads from one row and one store to another. The result must be the signed maximum of one load and the other plus a loop invariant. The rows are distinct local arrays or a pair of pointers that swap on a backedge. ScalarEvolution must establish four-byte strides and at least 1,024 iterations. The target must offer at least 16 vector registers.
+
+The pass preserves existing directives by skipping loops with metadata beyond mustprogress. It requests `llvm.loop.interleave.count = 8` only on matching loops. LLVM handles legality, vector width and the tail. This avoids duplicate stores at the leading boundary. Reports record `interleave_hints` separately from completed rewrites, under `llvm-o2` for Combined or `vectorize` for Custom.
+
+### Sharing vector shuffles
+
+After unrolling, the pass recognizes two shifts with exact lane indices 7 through 14 on eight i32 lanes. Given previous and current right vectors P and C, the center is P[7] followed by C[0..6]. The left neighbor starts with P[6], P[7] and ends with C[0..5]. A shared permutation of P[4..7] and C[0..3] feeds two independent lane-local shifts. This keeps the existing loads.
+
+The pass verifies that the previous center's final element came from lane 6 of the same previous right vector. For loop-carried inputs it requires matching single-use header phis, a preheader and a unique latch. On entry the previous center's last element is packed into lane 6 of the initial P, preserving arbitrary boundary values. The center must have another use and the vector loads must be simple. Innermost loops with a known upper bound below eight iterations are skipped.
+
+### Prefetching indirect rows
+
+The pass recognizes a canonical i64 induction variable reading an i32 queue to index a table. It accepts initialized local globals in the default address space, with only direct indexing and simple loads or stores in the function. Escapes, atomic or volatile accesses to these arrays and lifetime markers reject the match. Mutable non-thread-local globals require `--single-thread`. Supply this promise only when execution is single-threaded and there are no asynchronous accesses to those arrays. It does not change how a program is scheduled.
+
+The extra queue read uses alignment 1. Both the future queue index and the loaded row index are masked to their respective power-of-two extents. The speculative value is frozen before use and feeds only read-prefetch hints. A queue entry beyond the current logical tail cannot change the program's own index or control flow.
+
+The queue must have at least 1,024 entries and the table must occupy at least 256 KiB. Rows range from eight bytes to one cache line. LLVM's cache-line estimate defaults to 64 bytes here when unspecified. A second hint covers the last byte if a row may straddle lines. Eligible innermost loops have 12–256 instructions and no known maximum below 128 trips. Look-ahead is eight entries below 48 instructions, four through 160 and two above that. These thresholds are heuristics. Unknown trip counts can still yield short runs.
+
+The [native integration checks](../tests/integration/native_checks.py) exercise successful matches, near misses, unsupported features and output comparisons. The [benchmark suite](../benchmarks/suite/README.md) compares the released pipelines against direct Clang.
+
 ## Matrix tiling and native targeting
 
 The tile pass recognizes rectangular, unsigned 32-bit counted loops in row, reduction, column order. It requires constant bounds up to 65,536, a 64-bit index layout and contiguous two-dimensional float arrays with distinct local globals. The row count must be divisible by four and the column count by sixteen. The reduction length can be odd. The left operand can use a cyclic column offset that stays fixed throughout the nest.

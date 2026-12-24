@@ -1,4 +1,24 @@
-# Native CPU and tiling benchmarks
+# Native CPU benchmarks
+
+## Reproduce v1.4 on Windows
+
+Build v1.4 in Release mode under `build` as described in the [project README](../../README.md). Use Windows Python, the same LLVM toolchain for both releases, an available logical CPU and fresh output directories. These commands check out the v1.3 tag in a separate worktree for the control.
+
+```powershell
+. ./scripts/Use-LLVM.ps1
+git worktree add --detach build/source-v13 v1.3
+cmake -S build/source-v13 -B build/legacy-v13 -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/legacy-v13 --parallel 2
+$d = "out/v14-repeat"
+python benchmarks/suite/v14.py $d --prior build/legacy-v13/llvm-optimizer.exe --cpu 4
+python benchmarks/suite/v14_report.py $d
+```
+
+Open `comparison.html`. To render the [published samples](../../docs/native-v14/summary.json) alone, run `python benchmarks/suite/v14_report.py docs/native-v14`.
+
+The harness builds the v1.3 and v1.4 combined pipelines with native targeting, compiles each original source with `clang++ -std=c++20 -O2 -march=native` and duplicates the Clang binary as a noise control. It checks the prepared IR and verifies that disabling the three new passes matches the v1.3 optimized IR byte for byte. Only the single-threaded graph fixture uses `--single-thread`. See the [guard conditions](../../docs/design.md#native-loop-optimizations-in-v14) before applying this option to other code.
+
+The CLI's short smoke tests run separately. For inputs 7 and 13, each timed binary runs five times in each of four positions under the same filename. The runner checks two short cases, a full warm-up and every timed run against the prepared reference. Each session records the execution order, executable hashes, program output, wall time and Windows process cycles. Negative paired deltas mean less time or fewer cycles. These within-round comparisons can differ from ratios of pooled medians.
 
 ## Reproduce v1.3 on Windows
 

@@ -2,7 +2,32 @@
 
 [![Ubuntu tests](https://github.com/saiprasadprusty2004/LLVM-Compiler-Optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/saiprasadprusty2004/LLVM-Compiler-Optimizer/actions/workflows/ci.yml)
 
-Inspect nine optimization stages, build an executable, and compare four pipelines from one C, C++ or LLVM IR file. The C++20 optimizer uses LLVM 23 and writes offline HTML and JSON reports.
+Inspect optimization passes, build an executable, and compare four pipelines from one C, C++ or LLVM IR file. The C++20 optimizer uses LLVM 23 and writes offline HTML and JSON reports.
+
+## v1.4 · Shared SIMD shuffles, indirect prefetching and loop interleaving
+
+[Offline report](docs/native-v14/comparison.html) · [Paired results](docs/native-v14/summary.json) · [Reproduce the study](benchmarks/suite/README.md) · [Pass implementation](src/passes/Native.cpp) · [Safety and cost checks](docs/design.md#native-loop-optimizations-in-v14)
+
+**Graph traversal took 23.8% less time than direct Clang in the median paired round and 21.0% less than v1.3.** Matrix multiplication retained the v1.3 tiling advantage. Heat diffusion and knapsack had small paired leads, but their pooled medians favored Clang. Neither establishes a clear win.
+
+| Workload | Clang `-O2 -march=native` | v1.3 | v1.4 | Paired time Δ vs Clang | v1.4 wins |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Matrix multiplication | 113.24 ms | 78.53 ms | **73.60 ms** | −35.68% | 37/40 |
+| Graph traversal | 186.47 ms | 202.76 ms | **130.64 ms** | −23.78% | 35/40 |
+| Heat diffusion | 93.53 ms | 107.12 ms | 94.88 ms | −3.63% | 24/40 |
+| 0/1 knapsack | 120.97 ms | 116.45 ms | 127.82 ms | −0.93% | 22/40 |
+
+The time columns show independent medians. The paired column takes the median of v1.4's percentage change within each round. Timing varied substantially on this Windows host (Core i7-10750H, LLVM 23.1.8). Even two identical Clang executables differed by 24% in the paired graph comparison on input 13. The [report](docs/native-v14/comparison.html) includes per-input results and process cycles. All 640 timed runs matched the prepared reference.
+
+In this build, sharing shifts cut the diffusion loop's cross-lane permutations from four to two per 16 cells. Graph traversal prefetched both ends of a row four queue entries ahead. LLVM interleaved eight vector groups in the main knapsack loop. Matrix IR matched v1.3 byte for byte.
+
+```sh
+./build/llvm-optimizer analyze benchmarks/diffusion.cpp --pipeline combined --march=native
+./build/llvm-optimizer build benchmarks/suite/knapsack.cpp --pipeline combined --march=native
+./build/llvm-optimizer benchmark benchmarks/suite/graph.cpp --march=native --single-thread --runs 7 -- 32 7
+```
+
+The new passes target eligible x86-64 AVX2 loops with `--march=native`. Use `--no-native-passes` to keep CPU targeting and tiling while disabling all three. **Only use `--single-thread` for single-threaded execution with no asynchronous access to the arrays.** This promise allows speculative reads of mutable non-thread-local queues. The default skips those reads.
 
 ## v1.3 · Native CPU targeting and matrix tiling
 
@@ -95,7 +120,7 @@ After building, run these commands from the repository root. On Windows, use the
 ./build/llvm-optimizer benchmark benchmarks/mix.c --runs 9 -- 100000000
 ```
 
-- **analyze** saves `prepared.ll`, `optimized.ll`, `report.html` and `report.json`. Select a stage with `--pass fold|simplify|sccp|licm|dce|strength-reduction|tile|vectorize|unroll`. The vectorizer and unroller include preparation. A standalone function needs no entry point.
+- **analyze** saves `prepared.ll`, `optimized.ll`, `report.html` and `report.json`. Select a stage with `--pass fold|simplify|sccp|licm|dce|strength-reduction|tile|vectorize|unroll`. With `--march=native` you can also inspect `interleave`, `share-shuffles` or `prefetch` on prepared IR. The vectorizer and unroller include preparation. A standalone function needs no entry point.
 - **build** also writes `optimized.exe` on Windows or `optimized` on Linux. It links complete programs for the local target. Use `--cxx` for an IR file that needs the C++ runtime.
 - **benchmark** executes the program. Use trusted, deterministic inputs that need no interactive input. Pass program arguments after `--`. Each process has a 60-second limit. The default is seven measured runs per variant, with one warm-up.
 

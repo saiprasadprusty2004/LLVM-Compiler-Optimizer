@@ -14,6 +14,7 @@ struct Options {
   fs::path input, out;
   std::string action, pass = "all";
   bool cxx = false, native = false, tiling = true;
+  bool nativePasses = true, singleThread = false;
   unsigned runs = 7;
   std::vector<std::string> args;
 };
@@ -21,6 +22,7 @@ struct Change {
   std::string pass;
   unsigned before, after, rewrites;
   std::vector<std::string> remarks;
+  unsigned interleaveHints = 0;
 };
 struct Variant {
   std::string id, label;

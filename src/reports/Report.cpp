@@ -69,6 +69,8 @@ std::string data(const Options &o, const Report &r) {
     js.attribute("llvm", tools::version);
     js.attribute("cpu", sys::getHostCPUName());
     js.attribute("march", o.native ? "native" : "default");
+    js.attribute("native_passes", o.native && o.nativePasses && o.pass != "five");
+    js.attribute("single_thread", o.singleThread);
     js.attribute("target", r.target);
     js.attribute("error", json::fixUTF8(r.error));
     js.attribute("before", r.initialCount);
@@ -83,6 +85,7 @@ std::string data(const Options &o, const Report &r) {
           js.attribute("name", p.pass);
           js.attribute("before", p.before);
           js.attribute("after", p.after);
+          js.attribute("interleave_hints", p.interleaveHints);
           if (p.pass == "llvm-o2")
             js.attribute("rewrites", nullptr);
           else
@@ -133,7 +136,7 @@ void writeReport(const Options &o, const Report &r) {
     << tools::version << " &nbsp; &middot; &nbsp; " << html(r.target)
     << " &nbsp; &middot; &nbsp; " << html(llvm::sys::getHostCPUName().str())
     << (o.native ? " (native target)" : " (host, default target settings)")
-    << "</p></div></header><main>";
+    << (o.singleThread ? " · single-thread assumption" : "") << "</p></div></header><main>";
   if (!r.error.empty())
     s << "<div class=error>Run incomplete. " << html(r.error) << "</div>";
   s << "<dl><div><dt>Prepared IR</dt><dd>" << r.initialCount << "</dd></div><div><dt>"

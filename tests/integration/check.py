@@ -6,6 +6,7 @@ from statistics import median
 import subprocess
 import sys
 import tempfile
+from native_checks import check_native
 
 ROOT = Path(__file__).resolve().parents[2]
 CLI, FILECHECK = sys.argv[1:]
@@ -24,7 +25,7 @@ def report(folder):
 
 
 def check(tmp):
-    assert "llvm-optimizer 1.3 / LLVM 23" in run(CLI, "--version").stdout
+    assert "llvm-optimizer 1.4 / LLVM 23" in run(CLI, "--version").stdout
     scalar = ["fold", "simplify", "sccp", "licm", "dce", "strength-reduction", "tile"]
     loops = ["vectorize", "unroll"]
     order = scalar + ["llvm-o2"] + loops
@@ -227,4 +228,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="LLVM optimizer tests ") as d:
         check(Path(d))
         check_tiling(Path(d))
+        check_native(Path(d), CLI, run)
     print("Pass fixtures, CLI, negative cases, executables and four-way comparison passed.")

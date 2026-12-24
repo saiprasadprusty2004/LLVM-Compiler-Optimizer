@@ -1,0 +1,50 @@
+{
+  "diffusion": {
+    "cpu": "skylake",
+    "target": "x86_64-w64-windows-gnu",
+    "counts": {
+      "tile": 0,
+      "share-shuffles": 2,
+      "prefetch": 0,
+      "interleave": 0
+    },
+    "version": "llvm-optimizer 1.4 / LLVM 23.1.8",
+    "reference": "llvm-optimizer 1.3 / LLVM 23.1.8"
+  },
+  "graph": {
+    "cpu": "skylake",
+    "target": "x86_64-w64-windows-gnu",
+    "counts": {
+      "tile": 0,
+      "share-shuffles": 0,
+      "prefetch": 1,
+      "interleave": 0
+    },
+    "version": "llvm-optimizer 1.4 / LLVM 23.1.8",
+    "reference": "llvm-optimizer 1.3 / LLVM 23.1.8"
+  },
+  "knapsack": {
+    "cpu": "skylake",
+    "target": "x86_64-w64-windows-gnu",
+    "counts": {
+      "tile": 0,
+      "share-shuffles": 0,
+      "prefetch": 0,
+      "interleave": 1
+    },
+    "version": "llvm-optimizer 1.4 / LLVM 23.1.8",
+    "reference": "llvm-optimizer 1.3 / LLVM 23.1.8"
+  },
+  "matrix": {
+    "cpu": "skylake",
+    "target": "x86_64-w64-windows-gnu",
+    "counts": {
+      "tile": 1,
+      "share-shuffles": 0,
+      "prefetch": 0,
+      "interleave": 0
+    },
+    "version": "llvm-optimizer 1.4 / LLVM 23.1.8",
+    "reference": "llvm-optimizer 1.3 / LLVM 23.1.8"
+  }
+}

@@ -1,4 +1,5 @@
 #include "Loops.h"
+#include "optimizer/Native.h"
 #include "optimizer/Optimizer.h"
 #include "optimizer/Passes.h"
 #include <llvm/IR/Module.h>
@@ -104,15 +105,20 @@ void scalarStages(Module &m, Managers &pm, const std::string &pass, std::vector<
   }
 }
 
-void loopStages(Module &m, Managers &pm, const std::string &pass, std::vector<Change> &stats) {
+void loopStages(Module &m, Managers &pm, const std::string &pass, std::vector<Change> &stats,
+                const Options &o, bool afterO2 = false) {
+  bool tune = o.native && o.nativePasses;
   for (auto id : {"vectorize", "unroll"}) {
     if (pass != "all" && pass != id)
       continue;
     Change change{id, instructions(m), 0, 0};
     runLoopStage(m, pm.builder, pm.functions, change,
-                 change.pass == "vectorize" || pass == "unroll");
+                 change.pass == "vectorize" || pass == "unroll",
+                 tune && !afterO2 && pass == "all");
     stats.push_back(std::move(change));
   }
+  if (tune && pass != "five")
+    nativeStages(m, pm.functions, pass, o.singleThread, stats);
 }
 } // namespace
 
@@ -121,18 +127,25 @@ void custom(Module &m, const std::string &pass, std::vector<Change> &stats, cons
   Managers pm(tm.get());
   auto start = stats.size();
   scalarStages(m, pm, pass, stats, o.tiling);
-  loopStages(m, pm, pass, stats);
+  loopStages(m, pm, pass, stats, o);
   if (stats.size() == start)
     throw std::runtime_error("Unknown pass: " + pass);
 }
 
-void standard(Module &m, const Options &o) {
+static void runO2(Module &m, const Options &o, Change *tuning) {
   auto tm = targetFor(m, o.native);
   Managers pm(tm.get());
+  if (tuning)
+    pm.builder.registerVectorizerStartEPCallback(
+        [tuning](FunctionPassManager &passes, OptimizationLevel) {
+          passes.addPass(InterleavePass(*tuning));
+        });
   auto o2 = pm.builder.buildPerModuleDefaultPipeline(OptimizationLevel::O2);
   o2.run(m, pm.modules);
   verify(m);
 }
+
+void standard(Module &m, const Options &o) { runO2(m, o, nullptr); }
 
 void combined(Module &m, const std::string &pass, std::vector<Change> &stats,
               const Options &o) {
@@ -144,13 +157,13 @@ void combined(Module &m, const std::string &pass, std::vector<Change> &stats,
   // Give O2's GVN a chance to reuse neighboring loads before loop rotation
   // and induction-variable normalization change the stencil's address expressions.
   Change o2{"llvm-o2", instructions(m), 0, 0};
-  standard(m, o);
+  runO2(m, o, pass == "all" && o.native && o.nativePasses ? &o2 : nullptr);
   o2.after = instructions(m);
   stats.push_back(std::move(o2));
   if (pass == "all") {
     // The module pipeline can replace entire functions. Start with fresh analyses.
     Managers pm(tm.get());
-    loopStages(m, pm, pass, stats);
+    loopStages(m, pm, pass, stats, o, true);
   }
 }
 } // namespace opt

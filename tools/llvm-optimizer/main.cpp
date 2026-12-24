@@ -18,8 +18,11 @@ Usage: llvm-optimizer <analyze|build|benchmark> FILE [options] [-- args...]
   -o DIR          New output directory (default out/<stem>-<action>)
   --pass NAME     analyze one pass: fold, simplify, sccp, licm, dce,
                   strength-reduction, tile, vectorize, unroll
+                  With --march=native: interleave, share-shuffles, prefetch
   --march=native  Target this CPU for all variants (also accepts -march=native)
   --no-tiling     Skip matrix tiling for a matched comparison
+  --no-native-passes  Keep CPU targeting but disable the three v1.4 passes
+  --single-thread Declare single-threaded execution for mutable queue prefetch
   --pipeline five Use the original five passes
   --pipeline combined
                   Analyze or build with scalar passes, tiling, LLVM -O2, then loops
@@ -45,6 +48,14 @@ Options parse(int argc, char **argv) {
     throw std::runtime_error("File not found: " + o.input.string());
   for (int i = 3; i < argc; ++i) {
     std::string a = argv[i];
+    if (a == "--single-thread") {
+      o.singleThread = true;
+      continue;
+    }
+    if (a == "--no-native-passes") {
+      o.nativePasses = false;
+      continue;
+    }
     if (a == "--march=native" || a == "-march=native") {
       o.native = true;
       continue;
@@ -80,6 +91,9 @@ Options parse(int argc, char **argv) {
     } else
       throw std::runtime_error("Unknown option for " + o.action + ": " + a);
   }
+  if ((o.pass == "interleave" || o.pass == "share-shuffles" || o.pass == "prefetch") &&
+      (!o.native || !o.nativePasses))
+    throw std::runtime_error("Native passes require --march=native without --no-native-passes");
   if (o.pass == "tile" && !o.tiling)
     throw std::runtime_error("--pass tile conflicts with --no-tiling");
   if (o.out.empty()) {

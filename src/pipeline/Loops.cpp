@@ -1,4 +1,5 @@
 #include "Loops.h"
+#include "optimizer/Native.h"
 #include <llvm/ADT/ScopeExit.h>
 #include <llvm/Analysis/LoopInfo.h>
 #include <llvm/IR/DiagnosticInfo.h>
@@ -60,7 +61,7 @@ void append(PassBuilder &builder, FunctionPassManager &passes, StringRef pipelin
 } // namespace
 
 void runLoopStage(Module &m, PassBuilder &builder, FunctionAnalysisManager &am, Change &change,
-                  bool prepareLoops) {
+                  bool prepareLoops, bool tune) {
   FunctionPassManager stages;
   if (prepareLoops) {
     // Rotation and induction-variable normalization expose counted loops.
@@ -72,6 +73,8 @@ void runLoopStage(Module &m, PassBuilder &builder, FunctionAnalysisManager &am, 
            "simplifycfg,instcombine<max-iterations=4>");
   }
   if (change.pass == "vectorize") {
+    if (tune)
+      stages.addPass(InterleavePass(change));
     // Let LLVM prove dependence safety, select a width and emit tail handling.
     stages.addPass(LoopVectorizePass());
   } else {
