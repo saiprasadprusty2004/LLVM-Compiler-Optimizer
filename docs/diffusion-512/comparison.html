@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
+<title>Diffusion · C++ benchmark</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#142e33;font:15px/1.5 system-ui,sans-serif}
+main,header>div{max-width:1120px;margin:auto;padding:32px 5%}header{background:#102f34;color:#fff;border-top:5px solid #36d1a5}
+small,dt,h3{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+small{color:#85ecd3}header p{color:#b4cfcf;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(26px,5vw,42px);letter-spacing:-.04em;line-height:1.1;margin:18px 0 10px;overflow-wrap:anywhere}
+h2{font-size:21px;letter-spacing:-.03em;margin:34px 0 12px}h3{color:#296267;margin:0 0 10px}p{color:#496268}
+dl,.pair,.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
+dl{grid-template-columns:repeat(3,minmax(0,1fr))}dl div,section,.scroll{background:#fff;border:1px solid #d7e2e0;border-radius:10px;overflow:auto}
+dl div,section{padding:20px}dt{color:#576f75}dd{margin:4px 0 0;font-size:32px;font-weight:650;letter-spacing:-.035em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:12px 16px;text-align:right;border-bottom:1px solid #e1ebea}th{color:#50666b;background:#edf3f2;font-size:13px}
+th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}tr:hover td{background:#f6fbfa}
+pre{margin:0;background:#102f34;color:#d2f4eb;border-radius:8px;max-height:480px;padding:14px;overflow:auto;font:13px/1.6 Consolas,monospace}
+.pair section{padding:12px}strong{font-weight:650;color:#096d60}.error{color:#962d1d;padding:16px;background:#ffe9e3;white-space:pre-wrap}
+.charts{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+.bar{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.track{height:8px;background:#e4eeec;border-radius:6px}.fill{height:100%;border-radius:6px;background:#187c70}
+footer{margin:28px 0 0;color:#61767b;font-size:13px}a{color:#126b63}
+@media(max-width:760px){.charts,.pair{grid-template-columns:1fr}dl{gap:6px}dl div{padding:10px}dt{font-size:10px;letter-spacing:0}dd{font-size:24px}}
+dl{grid-template-columns:repeat(3,minmax(0,1fr))}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:16px}.bar{font-size:14px}.track{height:12px}.direct{background:#4551a1}.series{padding:0 0 .6em}summary{cursor:pointer;font-weight:600}details{margin:20px 0}a{font-weight:600}h3{font-size:13px}
+@media(max-width:730px){.comparison,dl{grid-template-columns:1fr}dd{font-size:24px}}
+</style></head><body><header><div><small>LLVM 23.1.8 &nbsp; / &nbsp; Windows x86-64 &nbsp; / &nbsp; C++</small>
+<h1>Heat diffusion over 133 million cell updates</h1><p>512 × 512 grid &nbsp; · &nbsp; 512 time steps &nbsp; · &nbsp; 510 × 510 interior cells per step</p>
+</div></header><main><dl><div><dt>Updates per run</dt><dd>133,171,200</dd></div>
+<div><dt>Matching runs</dt><dd>164 / 164</dd></div><div><dt>Custom + O2 wins vs O2</dt><dd>28 / 36</dd></div></dl>
+<h2>Median runtime in milliseconds</h2><p>Shorter bars indicate faster runs. Compare pipelines within each series. The harness and machine load may differ between series.</p><div class=comparison><section><h3>Optimizer · 16 rounds</h3><div class="series"><div class="bar">Prepared IR<b>873.10 ms</b></div><div class="track"><div class="fill " style="width:87.310%"></div></div></div><div class="series"><div class="bar">Custom only<b>851.34 ms</b></div><div class="track"><div class="fill " style="width:85.134%"></div></div></div><div class="series"><div class="bar">LLVM -O2<b>234.16 ms</b></div><div class="track"><div class="fill " style="width:23.416%"></div></div></div><div class="series"><div class="bar">Custom + LLVM -O2<b>215.49 ms</b></div><div class="track"><div class="fill " style="width:21.549%"></div></div></div></section><section><h3>Repeat · 20 rounds</h3><div class="series"><div class="bar">Prepared IR<b>922.94 ms</b></div><div class="track"><div class="fill " style="width:92.294%"></div></div></div><div class="series"><div class="bar">Custom only<b>897.77 ms</b></div><div class="track"><div class="fill " style="width:89.777%"></div></div></div><div class="series"><div class="bar">LLVM -O2<b>327.31 ms</b></div><div class="track"><div class="fill " style="width:32.731%"></div></div></div><div class="series"><div class="bar">Custom + LLVM -O2<b>293.07 ms</b></div><div class="track"><div class="fill " style="width:29.307%"></div></div></div><div class="series"><div class="bar">Direct clang++ -O2<b>245.37 ms</b></div><div class="track"><div class="fill direct" style="width:24.537%"></div></div></div></section></div><h2>What changed</h2>
+<p><strong>Custom only.</strong> Loop-invariant code motion recorded 25 moves across the nested loops. Both versions contain 214 IR instructions. The common machine-code backend already computes the diffusion weights outside the baseline loop. Custom alone won 18 of 36 paired comparisons, so the small median difference is inconclusive.</p>
+<p><strong>LLVM -O2.</strong> Both O2 variants have 149 IR instructions. O2 alone beat custom alone in every round. Adding the custom passes before O2 lowered median runtime by 8.0% in the first series and 10.5% in the repeat. This result applies to this workload and setup.</p>
+<p><strong>Direct Clang.</strong> The separate compiler build was fastest in the repeat. Its <a href="clang-direct.ll">LLVM IR</a> processes four 32-bit cells together in the update loop. The optimizer’s <a href="o2.ll">O2 IR</a> uses scalar operations. This is a separate compiler configuration.</p>
+<h2>Runtime distribution</h2><div class="scroll"><table><tr><th>Pipeline</th><th>Rounds</th><th>Median (ms)</th><th>Middle 50% (ms)</th><th>Speedup vs baseline</th></tr><tr><td>Prepared IR</td><td>16</td><td>873.10</td><td>839.00 – 924.41</td><td>1.00×</td></tr><tr><td>Custom only</td><td>16</td><td>851.34</td><td>807.98 – 891.24</td><td>1.03×</td></tr><tr><td>LLVM -O2</td><td>16</td><td>234.16</td><td>208.18 – 267.88</td><td>3.73×</td></tr><tr><td>Custom + LLVM -O2</td><td>16</td><td>215.49</td><td>200.04 – 238.52</td><td>4.05×</td></tr><tr><td>Prepared IR</td><td>20</td><td>922.94</td><td>861.99 – 1002.07</td><td>1.00×</td></tr><tr><td>Custom only</td><td>20</td><td>897.77</td><td>869.17 – 992.85</td><td>1.03×</td></tr><tr><td>LLVM -O2</td><td>20</td><td>327.31</td><td>295.02 – 405.49</td><td>2.82×</td></tr><tr><td>Custom + LLVM -O2</td><td>20</td><td>293.07</td><td>257.84 – 331.98</td><td>3.15×</td></tr><tr><td>Direct clang++ -O2</td><td>20</td><td>245.37</td><td>219.50 – 284.04</td><td>3.76×</td></tr></table></div><h2>Method and verification</h2><p>Every binary ran once to warm up before measurement. The first series rotated the starting position. The repeat used four randomized blocks with balanced starting positions. Times include process startup and output capture. The baseline uses prepared IR with the same machine-code optimization settings as the other three pipelines.</p><p>All measured runs exited successfully with identical output.</p><pre>total=7800602700 weighted=1019073193687729 center=40830</pre>
+<details><summary>View the C++ input</summary><pre>// Integer heat diffusion on a 512 x 512 plate with a fixed cold boundary.
+// Arguments: time steps (default 512), horizontal tuning parameter (1..15).
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &lt;utility&gt;
+
+namespace {
+constexpr unsigned side = 512;
+using Row = std::uint32_t[side];
+alignas(64) Row plateA[side], plateB[side];
+
+unsigned parse(const char *text, unsigned maximum) {
+  char *end = nullptr;
+  auto value = std::strtoul(text, &amp;end, 10);
+  if (end == text || *end || value == 0 || value &gt; maximum)
+    return 0;
+  return static_cast&lt;unsigned&gt;(value);
+}
+
+Row *simulate(Row *current, Row *next, unsigned steps, unsigned tuning) {
+  for (unsigned t = 0; t &lt; steps; ++t) {
+    for (unsigned y = 1; y &lt; side - 1; ++y) {
+      for (unsigned x = 1; x &lt; side - 1; ++x) {
+        // These coefficients depend on the input but are constant across the grid.
+        const unsigned horizontal = tuning * (16u - tuning);
+        const unsigned vertical = 16u + tuning * 2u;
+        const unsigned center = 256u - 2u * (horizontal + vertical);
+        const unsigned across = current[y][x - 1] + current[y][x + 1];
+        const unsigned along = current[y - 1][x] + current[y + 1][x];
+        // The nonnegative weights sum to 256. Each sample fits in 16 bits.
+        next[y][x] = (center * current[y][x] + horizontal * across +
+                      vertical * along + 128u) &gt;&gt; 8;
+      }
+    }
+    std::swap(current, next);
+  }
+  return current;
+}
+} // namespace
+
+int main(int argc, char **argv) {
+  const unsigned steps = argc &gt; 1 ? parse(argv[1], 10000) : 512;
+  const unsigned tuning = argc &gt; 2 ? parse(argv[2], 15) : 7;
+  if (!steps || !tuning || argc &gt; 3)
+    return 2;
+
+  Row *current = plateA, *next = plateB;
+  for (unsigned y = 1; y &lt; side - 1; ++y)
+    for (unsigned x = 1; x &lt; side - 1; ++x)
+      current[y][x] = (x * 193u + y * 769u + (x ^ y) * 31u) &amp; 65535u;
+
+  current = simulate(current, next, steps, tuning);
+  unsigned long long total = 0, weighted = 0;
+  for (unsigned y = 0; y &lt; side; ++y)
+    for (unsigned x = 0; x &lt; side; ++x) {
+      total += current[y][x];
+      weighted += current[y][x] * (1ull + y * side + x);
+    }
+  std::printf(&quot;total=%llu weighted=%llu center=%u\n&quot;, total, weighted,
+              current[side / 2][side / 2]);
+}
+</pre></details>
+<footer><a href="report.html">Original report and IR comparison</a> · <a href="report.json">First series data</a> · <a href="repeat.json">Repeat data</a> · <a href="repeat.py">Repeat procedure</a></footer></main></body></html>

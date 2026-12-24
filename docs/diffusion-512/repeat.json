@@ -1,0 +1,151 @@
+{
+  "method": "20 measured rounds following one warm-up per binary. Four randomized blocks with all five starting positions. Wall clock includes process startup and output capture.",
+  "arguments": [
+    512,
+    7
+  ],
+  "command": "clang++ -O2 -std=c++20 benchmarks/diffusion.cpp",
+  "output": "total=7800602700 weighted=1019073193687729 center=40830",
+  "rounds_ms": [
+    {
+      "baseline": 875.2893,
+      "combined": 266.1226,
+      "o2": 295.504,
+      "clang-direct": 232.9004,
+      "optimized": 889.9856
+    },
+    {
+      "o2": 263.322,
+      "clang-direct": 221.3853,
+      "optimized": 866.4513,
+      "baseline": 834.7222,
+      "combined": 227.24
+    },
+    {
+      "combined": 336.2287,
+      "o2": 436.1296,
+      "clang-direct": 415.2544,
+      "optimized": 1060.3142,
+      "baseline": 906.4024
+    },
+    {
+      "clang-direct": 199.2535,
+      "optimized": 870.0815,
+      "baseline": 863.9658,
+      "combined": 252.7002,
+      "o2": 255.9253
+    },
+    {
+      "optimized": 928.4917,
+      "baseline": 1020.348,
+      "combined": 280.6666,
+      "o2": 273.579,
+      "clang-direct": 208.6064
+    },
+    {
+      "combined": 258.472,
+      "optimized": 800.9324,
+      "clang-direct": 200.3873,
+      "o2": 321.8443,
+      "baseline": 899.0592
+    },
+    {
+      "o2": 360.3031,
+      "baseline": 939.4839,
+      "combined": 253.657,
+      "optimized": 992.6193,
+      "clang-direct": 201.7241
+    },
+    {
+      "clang-direct": 213.8496,
+      "o2": 255.1201,
+      "baseline": 856.0674,
+      "combined": 255.9361,
+      "optimized": 984.139
+    },
+    {
+      "baseline": 964.3249,
+      "combined": 402.7482,
+      "optimized": 1026.4798,
+      "clang-direct": 383.6289,
+      "o2": 444.6429
+    },
+    {
+      "optimized": 1011.0042,
+      "clang-direct": 258.47,
+      "o2": 332.0142,
+      "baseline": 657.4364,
+      "combined": 305.4764
+    },
+    {
+      "o2": 347.6238,
+      "clang-direct": 245.6325,
+      "optimized": 887.9554,
+      "baseline": 878.0863,
+      "combined": 262.6452
+    },
+    {
+      "combined": 242.9988,
+      "o2": 293.5646,
+      "clang-direct": 236.5215,
+      "optimized": 885.4507,
+      "baseline": 479.2664
+    },
+    {
+      "optimized": 897.624,
+      "baseline": 754.2312,
+      "combined": 328.7352,
+      "o2": 365.9439,
+      "clang-direct": 290.0054
+    },
+    {
+      "clang-direct": 362.573,
+      "optimized": 535.6801,
+      "baseline": 1065.243,
+      "combined": 368.3296,
+      "o2": 304.585
+    },
+    {
+      "baseline": 1189.0761,
+      "combined": 321.9758,
+      "o2": 418.9482,
+      "clang-direct": 231.7473,
+      "optimized": 897.907
+    },
+    {
+      "o2": 443.2629,
+      "optimized": 756.3572,
+      "combined": 420.5777,
+      "clang-direct": 337.3257,
+      "baseline": 953.2706
+    },
+    {
+      "combined": 275.0936,
+      "clang-direct": 252.1133,
+      "baseline": 972.2512,
+      "o2": 400.9993,
+      "optimized": 939.1847
+    },
+    {
+      "baseline": 1005.4265,
+      "o2": 598.1774,
+      "optimized": 1258.6826,
+      "combined": 375.6533,
+      "clang-direct": 280.1386
+    },
+    {
+      "clang-direct": 245.1058,
+      "baseline": 1000.9459,
+      "o2": 322.0889,
+      "optimized": 993.5477,
+      "combined": 307.1819
+    },
+    {
+      "optimized": 544.4992,
+      "combined": 330.5576,
+      "clang-direct": 282.0527,
+      "baseline": 1019.4729,
+      "o2": 322.6157
+    }
+  ]
+}

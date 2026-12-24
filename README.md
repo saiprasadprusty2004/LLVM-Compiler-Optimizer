@@ -66,6 +66,14 @@ ctest --test-dir build --output-on-failure
 
 ## Benchmark example
 
+For a larger C++ example, see [heat diffusion](benchmarks/diffusion.cpp) and the [initial comparison](docs/diffusion-512/comparison.html). The original five-pass run used 133,171,200 cell updates per execution. To reproduce it on Windows, use the following commands from this revision.
+
+```powershell
+./build/llvm-optimizer benchmark benchmarks/diffusion.cpp --runs 16 -o out/diffusion-512 -- 512 7
+clang++ -O2 -std=c++20 benchmarks/diffusion.cpp -o out/diffusion-512/clang-direct.exe
+python docs/diffusion-512/repeat.py
+```
+
 The [sample workload](benchmarks/mix.c) ran 100 million iterations on Windows with LLVM 23.1.8. Every variant printed `1392620911` and exited successfully. The medians below describe this run only.
 
 | IR pipeline | IR instructions | Median runtime | Range over 9 runs |
