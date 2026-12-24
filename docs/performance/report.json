@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "command": "benchmark",
+  "input": "mix.c",
+  "llvm": "23.1.8",
+  "cpu": "skylake",
+  "target": "x86_64-w64-windows-gnu",
+  "error": "",
+  "before": 32,
+  "after": 32,
+  "arguments": [
+    "100000000"
+  ],
+  "passes": [
+    {
+      "name": "fold",
+      "before": 32,
+      "after": 32,
+      "rewrites": 0
+    },
+    {
+      "name": "simplify",
+      "before": 32,
+      "after": 32,
+      "rewrites": 0
+    },
+    {
+      "name": "sccp",
+      "before": 32,
+      "after": 32,
+      "rewrites": 0
+    },
+    {
+      "name": "licm",
+      "before": 32,
+      "after": 32,
+      "rewrites": 1
+    },
+    {
+      "name": "dce",
+      "before": 32,
+      "after": 32,
+      "rewrites": 0
+    }
+  ],
+  "variants": [
+    {
+      "id": "baseline",
+      "label": "Prepared IR",
+      "status": "matched",
+      "instructions": 32,
+      "optimization_ms": 0,
+      "exit_code": 0,
+      "samples_ms": [
+        116.3929,
+        115.7722,
+        119.7672,
+        125.76000000000001,
+        123.6016,
+        119.51260000000001,
+        117.9413,
+        120.95659999999999,
+        122.67
+      ],
+      "median_ms": 119.7672,
+      "min_ms": 115.7722,
+      "max_ms": 125.76000000000001
+    },
+    {
+      "id": "optimized",
+      "label": "Custom",
+      "status": "matched",
+      "instructions": 32,
+      "optimization_ms": 0.20399999999999999,
+      "exit_code": 0,
+      "samples_ms": [
+        123.8489,
+        117.25960000000001,
+        119.4679,
+        124.8909,
+        123.4935,
+        121.8142,
+        117.8674,
+        114.9156,
+        121.22199999999999
+      ],
+      "median_ms": 121.22199999999999,
+      "min_ms": 114.9156,
+      "max_ms": 124.8909
+    },
+    {
+      "id": "o2",
+      "label": "LLVM -O2",
+      "status": "matched",
+      "instructions": 29,
+      "optimization_ms": 3.0956999999999999,
+      "exit_code": 0,
+      "samples_ms": [
+        185.5591,
+        173.8946,
+        181.62540000000001,
+        192.09719999999999,
+        179.04409999999999,
+        172.71619999999999,
+        167.64869999999999,
+        170.3484,
+        170.10730000000001
+      ],
+      "median_ms": 173.8946,
+      "min_ms": 167.64869999999999,
+      "max_ms": 192.09719999999999
+    },
+    {
+      "id": "combined",
+      "label": "Custom + LLVM -O2",
+      "status": "matched",
+      "instructions": 29,
+      "optimization_ms": 1.9087000000000001,
+      "exit_code": 0,
+      "samples_ms": [
+        168.98339999999999,
+        157.8416,
+        160.81139999999999,
+        163.43709999999999,
+        167.6388,
+        157.785,
+        156.14689999999999,
+        158.98759999999999,
+        168.29509999999999
+      ],
+      "median_ms": 160.81139999999999,
+      "min_ms": 156.14689999999999,
+      "max_ms": 168.98339999999999
+    }
+  ]
+}

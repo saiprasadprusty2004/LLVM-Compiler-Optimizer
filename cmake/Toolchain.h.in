@@ -1,0 +1,7 @@
+#pragma once
+namespace tools {
+inline constexpr char clang[] = R"(@CLANG_BIN@)";
+inline constexpr char clangxx[] = R"(@CLANGXX_BIN@)";
+inline constexpr char llc[] = R"(@LLC_BIN@)";
+inline constexpr char version[] = "@LLVM_PACKAGE_VERSION@";
+}

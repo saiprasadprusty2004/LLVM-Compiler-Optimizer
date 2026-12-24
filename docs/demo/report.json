@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "command": "analyze",
+  "input": "transform.ll",
+  "llvm": "23.1.8",
+  "cpu": "skylake",
+  "target": "unspecified target",
+  "error": "",
+  "before": 16,
+  "after": 11,
+  "arguments": [],
+  "passes": [
+    {
+      "name": "fold",
+      "before": 16,
+      "after": 15,
+      "rewrites": 1
+    },
+    {
+      "name": "simplify",
+      "before": 15,
+      "after": 14,
+      "rewrites": 1
+    },
+    {
+      "name": "sccp",
+      "before": 14,
+      "after": 12,
+      "rewrites": 2
+    },
+    {
+      "name": "licm",
+      "before": 12,
+      "after": 12,
+      "rewrites": 1
+    },
+    {
+      "name": "dce",
+      "before": 12,
+      "after": 11,
+      "rewrites": 1
+    }
+  ],
+  "variants": []
+}

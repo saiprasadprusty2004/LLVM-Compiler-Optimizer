@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
+<title>LLVM Optimizer · Run report</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#142e33;font:15px/1.5 system-ui,sans-serif}
+main,header>div{max-width:1120px;margin:auto;padding:32px 5%}header{background:#102f34;color:#fff;border-top:5px solid #36d1a5}
+small,dt,h3{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+small{color:#85ecd3}header p{color:#b4cfcf;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(26px,5vw,42px);letter-spacing:-.04em;line-height:1.1;margin:18px 0 10px;overflow-wrap:anywhere}
+h2{font-size:21px;letter-spacing:-.03em;margin:34px 0 12px}h3{color:#296267;margin:0 0 10px}p{color:#496268}
+dl,.pair,.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
+dl{grid-template-columns:repeat(3,minmax(0,1fr))}dl div,section,.scroll{background:#fff;border:1px solid #d7e2e0;border-radius:10px;overflow:auto}
+dl div,section{padding:20px}dt{color:#576f75}dd{margin:4px 0 0;font-size:32px;font-weight:650;letter-spacing:-.035em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:12px 16px;text-align:right;border-bottom:1px solid #e1ebea}th{color:#50666b;background:#edf3f2;font-size:13px}
+th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}tr:hover td{background:#f6fbfa}
+pre{margin:0;background:#102f34;color:#d2f4eb;border-radius:8px;max-height:480px;padding:14px;overflow:auto;font:13px/1.6 Consolas,monospace}
+.pair section{padding:12px}strong{font-weight:650;color:#096d60}.error{color:#962d1d;padding:16px;background:#ffe9e3;white-space:pre-wrap}
+.charts{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+.bar{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.track{height:8px;background:#e4eeec;border-radius:6px}.fill{height:100%;border-radius:6px;background:#187c70}
+footer{margin:28px 0 0;color:#61767b;font-size:13px}a{color:#126b63}
+@media(max-width:760px){.charts,.pair{grid-template-columns:1fr}dl{gap:6px}dl div{padding:10px}dt{font-size:10px;letter-spacing:0}dd{font-size:24px}}
+</style></head><body><header><div><small>LLVM Optimizer &nbsp; / &nbsp; benchmark</small><h1>mix.c</h1><p>LLVM 23.1.8 &nbsp; &middot; &nbsp; x86_64-w64-windows-gnu &nbsp; &middot; &nbsp; skylake</p></div></header><main><dl><div><dt>Prepared IR</dt><dd>32</dd></div><div><dt>Custom IR</dt><dd>32</dd></div><div><dt>Rewrites</dt><dd>1</dd></div></dl><h2>Four pipelines</h2><p><strong>Outputs and exit codes match.</strong> 9 timed runs per pipeline after one warm-up. Lower bars represent smaller measurements.</p><div class=charts><section><h3>Instructions</h3><div class=bar>Prepared IR<b>32</b></div><div class=track><div class=fill style='width:100%'></div></div><div class=bar>Custom<b>32</b></div><div class=track><div class=fill style='width:100%'></div></div><div class=bar>LLVM -O2<b>29</b></div><div class=track><div class=fill style='width:90.625%'></div></div><div class=bar>Custom + LLVM -O2<b>29</b></div><div class=track><div class=fill style='width:90.625%'></div></div></section><section><h3>IR pipeline · ms</h3><div class=bar>Prepared IR<b>0.000</b></div><div class=track><div class=fill style='width:0%'></div></div><div class=bar>Custom<b>0.204</b></div><div class=track><div class=fill style='width:6.58979%'></div></div><div class=bar>LLVM -O2<b>3.096</b></div><div class=track><div class=fill style='width:100%'></div></div><div class=bar>Custom + LLVM -O2<b>1.909</b></div><div class=track><div class=fill style='width:61.6565%'></div></div></section><section><h3>Median runtime · ms</h3><div class=bar>Prepared IR<b>119.767</b></div><div class=track><div class=fill style='width:68.8734%'></div></div><div class=bar>Custom<b>121.222</b></div><div class=track><div class=fill style='width:69.71%'></div></div><div class=bar>LLVM -O2<b>173.895</b></div><div class=track><div class=fill style='width:100%'></div></div><div class=bar>Custom + LLVM -O2<b>160.811</b></div><div class=track><div class=fill style='width:92.4764%'></div></div></section></div><div class=scroll><table><tr><th>Pipeline</th><th>Min (ms)</th><th>Median (ms)</th><th>Max (ms)</th><th>Exit</th></tr><tr><td>Prepared IR</td><td>115.772</td><td>119.767</td><td>125.760</td><td>0</td></tr><tr><td>Custom</td><td>114.916</td><td>121.222</td><td>124.891</td><td>0</td></tr><tr><td>LLVM -O2</td><td>167.649</td><td>173.895</td><td>192.097</td><td>0</td></tr><tr><td>Custom + LLVM -O2</td><td>156.147</td><td>160.811</td><td>168.983</td><td>0</td></tr></table></div><p>Runtime includes startup and output capture. IR pipeline time is a single measurement including pass instrumentation. Compare Custom with Prepared IR, then Custom + LLVM -O2 with LLVM -O2.</p><h2>Custom passes</h2><div class=scroll><table><tr><th>Pass</th><th>Before</th><th>After</th><th>Rewrites</th></tr><tr><td>fold</td><td>32</td><td>32</td><td>0</td></tr><tr><td>simplify</td><td>32</td><td>32</td><td>0</td></tr><tr><td>sccp</td><td>32</td><td>32</td><td>0</td></tr><tr><td>licm</td><td>32</td><td>32</td><td>1</td></tr><tr><td>dce</td><td>32</td><td>32</td><td>0</td></tr></table></div><p>Counts refer to static IR instructions. Moving work out of a loop can leave the count unchanged.</p><h2>LLVM IR comparison</h2><div class=pair><section><h3>Prepared</h3><pre>; ModuleID = 'mix.c'
+source_filename = ".\\benchmarks/mix.c"
+target datalayout = "e-m:w-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-w64-windows-gnu"
+
+@.str = private unnamed_addr constant [4 x i8] c"%u\0A\00", align 1
+
+; Function Attrs: nounwind uwtable
+define dso_local i32 @main(i32 noundef %argc, ptr noundef %argv) #0 {
+entry:
+  %cmp = icmp sgt i32 %argc, 1
+  br i1 %cmp, label %cond.true, label %cond.false
+
+cond.true:                                        ; preds = %entry
+  %arrayidx = getelementptr inbounds ptr, ptr %argv, i64 1
+  %0 = load ptr, ptr %arrayidx, align 8, !tbaa !12
+  %call = call i32 @strtoul(ptr noundef %0, ptr noundef null, i32 noundef 10)
+  br label %cond.end
+
+cond.false:                                       ; preds = %entry
+  br label %cond.end
+
+cond.end:                                         ; preds = %cond.false, %cond.true
+  %cond = phi i32 [ %call, %cond.true ], [ 12000000, %cond.false ]
+  %add = add i32 %cond, 17
+  %add1 = add i32 %argc, 4
+  br label %for.cond
+
+for.cond:                                         ; preds = %for.inc, %cond.end
+  %state.0 = phi i32 [ %add, %cond.end ], [ %state.1, %for.inc ]
+  %i.0 = phi i32 [ 0, %cond.end ], [ %inc, %for.inc ]
+  %cmp2 = icmp ult i32 %i.0, %cond
+  br i1 %cmp2, label %for.body, label %for.cond.cleanup
+
+for.cond.cleanup:                                 ; preds = %for.cond
+  br label %for.end
+
+for.body:                                         ; preds = %for.cond
+  %mul = mul i32 %add1, 37
+  %add3 = add i32 %i.0, %mul
+  %xor = xor i32 %state.0, %add3
+  %mul4 = mul i32 %xor, 33
+  %add5 = add i32 %mul4, 1
+  %and = and i32 %add5, 15
+  %cmp6 = icmp eq i32 %and, 0
+  br i1 %cmp6, label %if.then, label %if.end
+
+if.then:                                          ; preds = %for.body
+  %add7 = add i32 %add5, %i.0
+  br label %if.end
+
+if.end:                                           ; preds = %if.then, %for.body
+  %state.1 = phi i32 [ %add7, %if.then ], [ %add5, %for.body ]
+  br label %for.inc
+
+for.inc:                                          ; preds = %if.end
+  %inc = add i32 %i.0, 1
+  br label %for.cond, !llvm.loop !15
+
+for.end:                                          ; preds = %for.cond.cleanup
+  %call8 = call i32 (ptr, ...) @printf(ptr noundef @.str, i32 noundef %state.0)
+  ret i32 0
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+
+declare dso_local i32 @strtoul(ptr noundef, ptr noundef, i32 noundef) #2
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+declare void @llvm.lifetime.end.p0(ptr captures(none)) #1
+
+declare dso_local i32 @printf(ptr noundef, ...) #2
+
+attributes #0 = { nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+attributes #2 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+
+!llvm.dbg.cu = !{!0}
+!llvm.module.flags = !{!2, !3, !4, !5}
+!llvm.ident = !{!6}
+!llvm.errno.tbaa = !{!7}
+
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug, splitDebugInlining: false, nameTableKind: None)
+!1 = !DIFile(filename: ".\\benchmarks/mix.c", directory: ".")
+!2 = !{i32 2, !"Debug Info Version", i32 3}
+!3 = !{i32 8, !"PIC Level", i32 2}
+!4 = !{i32 7, !"uwtable", i32 2}
+!5 = !{i32 1, !"MaxTLSAlign", i32 65536}
+!6 = !{!"clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)"}
+!7 = !{!8, !9, i64 0}
+!8 = !{!"__libc_errno", !9, i64 0}
+!9 = !{!"int", !10, i64 0}
+!10 = !{!"omnipotent char", !11, i64 0}
+!11 = !{!"Simple C/C++ TBAA"}
+!12 = !{!13, !13, i64 0}
+!13 = !{!"p1 omnipotent char", !14, i64 0}
+!14 = !{!"any pointer", !10, i64 0}
+!15 = distinct !{!15, !16}
+!16 = !{!"llvm.loop.mustprogress"}
+</pre></section><section><h3>After custom passes</h3><pre>; ModuleID = 'mix.c'
+source_filename = ".\\benchmarks/mix.c"
+target datalayout = "e-m:w-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-w64-windows-gnu"
+
+@.str = private unnamed_addr constant [4 x i8] c"%u\0A\00", align 1
+
+; Function Attrs: nounwind uwtable
+define dso_local i32 @main(i32 noundef %argc, ptr noundef %argv) #0 {
+entry:
+  %cmp = icmp sgt i32 %argc, 1
+  br i1 %cmp, label %cond.true, label %cond.false
+
+cond.true:                                        ; preds = %entry
+  %arrayidx = getelementptr inbounds ptr, ptr %argv, i64 1
+  %0 = load ptr, ptr %arrayidx, align 8, !tbaa !12
+  %call = call i32 @strtoul(ptr noundef %0, ptr noundef null, i32 noundef 10)
+  br label %cond.end
+
+cond.false:                                       ; preds = %entry
+  br label %cond.end
+
+cond.end:                                         ; preds = %cond.false, %cond.true
+  %cond = phi i32 [ %call, %cond.true ], [ 12000000, %cond.false ]
+  %add = add i32 %cond, 17
+  %add1 = add i32 %argc, 4
+  %mul = mul i32 %add1, 37
+  br label %for.cond
+
+for.cond:                                         ; preds = %for.inc, %cond.end
+  %state.0 = phi i32 [ %add, %cond.end ], [ %state.1, %for.inc ]
+  %i.0 = phi i32 [ 0, %cond.end ], [ %inc, %for.inc ]
+  %cmp2 = icmp ult i32 %i.0, %cond
+  br i1 %cmp2, label %for.body, label %for.cond.cleanup
+
+for.cond.cleanup:                                 ; preds = %for.cond
+  br label %for.end
+
+for.body:                                         ; preds = %for.cond
+  %add3 = add i32 %i.0, %mul
+  %xor = xor i32 %state.0, %add3
+  %mul4 = mul i32 %xor, 33
+  %add5 = add i32 %mul4, 1
+  %and = and i32 %add5, 15
+  %cmp6 = icmp eq i32 %and, 0
+  br i1 %cmp6, label %if.then, label %if.end
+
+if.then:                                          ; preds = %for.body
+  %add7 = add i32 %add5, %i.0
+  br label %if.end
+
+if.end:                                           ; preds = %if.then, %for.body
+  %state.1 = phi i32 [ %add7, %if.then ], [ %add5, %for.body ]
+  br label %for.inc
+
+for.inc:                                          ; preds = %if.end
+  %inc = add i32 %i.0, 1
+  br label %for.cond, !llvm.loop !15
+
+for.end:                                          ; preds = %for.cond.cleanup
+  %call8 = call i32 (ptr, ...) @printf(ptr noundef @.str, i32 noundef %state.0)
+  ret i32 0
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+
+declare dso_local i32 @strtoul(ptr noundef, ptr noundef, i32 noundef) #2
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+declare void @llvm.lifetime.end.p0(ptr captures(none)) #1
+
+declare dso_local i32 @printf(ptr noundef, ...) #2
+
+attributes #0 = { nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+attributes #2 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+
+!llvm.dbg.cu = !{!0}
+!llvm.module.flags = !{!2, !3, !4, !5}
+!llvm.ident = !{!6}
+!llvm.errno.tbaa = !{!7}
+
+!0 = distinct !DICompileUnit(language: DW_LANG_C11, file: !1, producer: "clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)", isOptimized: true, runtimeVersion: 0, emissionKind: NoDebug, splitDebugInlining: false, nameTableKind: None)
+!1 = !DIFile(filename: ".\\benchmarks/mix.c", directory: ".")
+!2 = !{i32 2, !"Debug Info Version", i32 3}
+!3 = !{i32 8, !"PIC Level", i32 2}
+!4 = !{i32 7, !"uwtable", i32 2}
+!5 = !{i32 1, !"MaxTLSAlign", i32 65536}
+!6 = !{!"clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)"}
+!7 = !{!8, !9, i64 0}
+!8 = !{!"__libc_errno", !9, i64 0}
+!9 = !{!"int", !10, i64 0}
+!10 = !{!"omnipotent char", !11, i64 0}
+!11 = !{!"Simple C/C++ TBAA"}
+!12 = !{!13, !13, i64 0}
+!13 = !{!"p1 omnipotent char", !14, i64 0}
+!14 = !{!"any pointer", !10, i64 0}
+!15 = distinct !{!15, !16}
+!16 = !{!"llvm.loop.mustprogress"}
+</pre></section></div><footer><a href='report.json'>View JSON measurements</a> &nbsp; / &nbsp; LLVM Optimizer</footer></main></body></html>

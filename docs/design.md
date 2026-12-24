@@ -1,0 +1,33 @@
+# Architecture and validation
+
+## From source to IR
+
+The [CLI](../tools/llvm-optimizer/main.cpp) owns the output directory and command selection. The [driver](../src/driver/Driver.cpp) passes arguments directly to the LLVM tools. C and C++ use the corresponding Clang driver with `-O2 -Xclang -disable-llvm-passes`. This requests optimized frontend settings while holding back the standard IR pass pipeline. The driver promotes eligible stack slots to SSA values before taking the common snapshot. The frontend can already have folded source expressions.
+
+Textual IR goes straight to the parser and verifier. Use handwritten IR when testing the exact instructions a pass receives. Functions with `optnone` skip the custom pipeline. Rewrites are counted only after preparation.
+
+## Passes
+
+The [pipeline](../src/pipeline/Pipeline.cpp) uses LLVM's new pass manager. It invalidates analyses after changes and verifies the module after each custom pass. Each pass runs once per eligible function in the sequence below.
+
+1. [Constant folding](../src/passes/ConstantFolding.cpp) uses APInt arithmetic at the original width for unflagged integer addition, subtraction and multiplication. It skips overflow flags and division.
+2. [Simplification](../src/passes/Simplify.cpp) removes additive zero, subtraction of zero and multiplication by one. It skips floating-point operations.
+3. [SCCP](../src/passes/SCCP.cpp) tracks reachable edges and a three-state lattice of unknown, constant and varying values. It revisits users when facts change and joins reachable inputs at phi nodes. A new loop backedge can invalidate an earlier constant. Only after convergence does it replace constants, fold known conditional branches and remove unreachable blocks. Unsupported values are treated as varying.
+4. [LICM](../src/passes/LICM.cpp) visits inner loops first. An eligible instruction must be safe even for zero iterations and its operands must dominate the existing preheader terminator. The pass hoists only plain integer addition, subtraction and multiplication. It leaves loads, division and calls inside the loop.
+5. [Dead code elimination](../src/passes/DeadCode.cpp) starts with unused, trivially dead integer instructions. Removing a use can make the producer dead. Calls and memory operations are excluded.
+
+A rewrite counts an instruction replacement, hoist, branch fold or dead instruction deletion. Removing an unreachable block may remove several instructions in one rewrite. The verifier checks IR structure. Runtime checks address behavior on concrete inputs.
+
+## Measurements
+
+The [benchmark runner](../src/benchmarks/Benchmark.cpp) clones one prepared module four times. The baseline performs no extra IR optimization. The standard comparison uses LLVM's default per-module O2 pipeline. Every variant uses the same `llc -O=2` object generation and the same link driver. This isolates the IR pipelines from frontend differences. It is not an end-to-end comparison of Clang compiler flags.
+
+The runner captures stdout, stderr and exit status on each invocation. It compares them with the first baseline run and rejects any mismatch. A nonzero exit is acceptable if all variants agree. Programs that print timestamps, executable paths or random values can fail this check. Filesystem or network effects are outside the comparison.
+
+After one warm-up for each executable, the runner rotates the starting variant each round. The runtime clock covers process startup, execution and output capture. Report rendering and reading back logs are outside that clock. IR optimization time is a single observation including pipeline setup and checks. The baseline has no IR pass time. The [report generator](../src/reports/Report.cpp) saves individual samples in JSON and renders counts, medians and ranges offline. The checked-in samples replace local workspace paths with a dot.
+
+## Tests
+
+[CTest runs the integration suite](../tests/integration/check.py) in a temporary path containing spaces. [FileCheck fixtures](../tests/ir) check both transformations and operations that must stay in place. Additional tests cover all 256 values of a small unsigned byte function, both sides of a runtime branch, loops of zero, one and five iterations, malformed IR, a missing entry point, output directory collisions, C and C++ linkage, and a deliberate mismatch between benchmark variants.
+
+The implementation targets LLVM 23 APIs. Reconfigure the build if the LLVM installation moves because the driver records tool paths at configure time. Reports contain program IR, arguments and possibly absolute paths. Review those fields before sharing results.
