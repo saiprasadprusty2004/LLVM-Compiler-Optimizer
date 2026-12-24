@@ -8,4 +8,5 @@ unsigned simplify(llvm::Function &, llvm::FunctionAnalysisManager &);
 unsigned sccp(llvm::Function &, llvm::FunctionAnalysisManager &);
 unsigned licm(llvm::Function &, llvm::FunctionAnalysisManager &);
 unsigned eliminate(llvm::Function &, llvm::FunctionAnalysisManager &);
+unsigned reduceStrength(llvm::Function &, llvm::FunctionAnalysisManager &);
 } // namespace opt

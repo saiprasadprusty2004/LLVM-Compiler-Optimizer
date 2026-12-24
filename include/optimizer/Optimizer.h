@@ -20,6 +20,7 @@ struct Options {
 struct Change {
   std::string pass;
   unsigned before, after, rewrites;
+  std::vector<std::string> remarks;
 };
 struct Variant {
   std::string id, label;

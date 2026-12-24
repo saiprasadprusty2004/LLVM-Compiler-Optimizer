@@ -2,7 +2,26 @@
 
 [![Ubuntu tests](https://github.com/saiprasadprusty2004/LLVM-Compiler-Optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/saiprasadprusty2004/LLVM-Compiler-Optimizer/actions/workflows/ci.yml)
 
-Inspect five custom LLVM passes, build an optimized executable, and compare four pipelines from one C, C++ or LLVM IR file. This C++20 project uses LLVM 23 and produces offline HTML reports alongside machine-readable JSON.
+Inspect eight optimization stages, build an executable, and compare four pipelines from one C, C++ or LLVM IR file. The default pipeline combines six custom integer and control-flow passes with LLVM's loop vectorizer and unroller. This C++20 project uses LLVM 23 and produces offline HTML and JSON reports.
+
+## Compare the new loop optimizations
+
+[v1.1 comparison report](docs/diffusion-eight/comparison.html) · [Paired timing samples](docs/diffusion-eight/comparison.json) · [IR and pass remarks](docs/diffusion-eight/report.html)
+
+On the 512-step [heat diffusion simulation](benchmarks/diffusion.cpp), the extended pipeline reduced median runtime from **965.21 ms to 338.07 ms** across 20 paired rounds on Windows. A direct Clang 23.1.8 `-O2` build took **193.51 ms**. This closes 81.3% of the original time gap on this workload. The extended pipeline followed by LLVM O2 took 333.42 ms, slower than target-aware LLVM O2 alone at 215.10 ms.
+
+After building, run this comparison from a PowerShell session configured as described below. Use fresh output directories for subsequent runs. The first command also produces the standard four-way report in a separate timing series.
+
+```powershell
+./build/llvm-optimizer benchmark benchmarks/diffusion.cpp --runs 16 -o out/diffusion-eight -- 512 7
+./build/llvm-optimizer build benchmarks/diffusion.cpp --pipeline five -o out/diffusion-eight/five
+clang++ -O2 -std=c++20 benchmarks/diffusion.cpp -o out/diffusion-eight/clang-direct.exe
+python benchmarks/compare.py out/diffusion-eight
+```
+
+Open `out/diffusion-eight/comparison.html` for the paired results and `report.html` for IR, vector widths and unrolling remarks. The [comparison script](benchmarks/compare.py) also works on Linux with the same executables without the `.exe` extension.
+
+## Original five passes
 
 **Start with [transform.ll](examples/transform.ll).** The five passes reduce this function from 16 instructions to 11. One of the most interesting changes leaves the count unchanged. Loop-invariant code motion moves a multiplication out of the loop so it runs once instead of once per iteration.
 
@@ -21,16 +40,17 @@ Inspect five custom LLVM passes, build an optimized executable, and compare four
 After building, run these commands from the repository root. On Windows, use the PowerShell setup below in each new shell.
 
 ```sh
-./build/llvm-optimizer analyze examples/transform.ll
+./build/llvm-optimizer analyze examples/transform.ll --pipeline five
+./build/llvm-optimizer analyze benchmarks/diffusion.cpp --pass vectorize
 ./build/llvm-optimizer build examples/scale.cpp
 ./build/llvm-optimizer benchmark benchmarks/mix.c --runs 9 -- 100000000
 ```
 
-- **analyze** saves `prepared.ll`, `optimized.ll`, `report.html` and `report.json`. Use `--pass fold|simplify|sccp|licm|dce` to isolate one transformation. A standalone function needs no entry point.
+- **analyze** saves `prepared.ll`, `optimized.ll`, `report.html` and `report.json`. Select a stage with `--pass fold|simplify|sccp|licm|dce|strength-reduction|vectorize|unroll`. The loop stages include preparation. A standalone function needs no entry point.
 - **build** also writes `optimized.exe` on Windows or `optimized` on Linux. It links complete programs for the local target. Use `--cxx` for an IR file that needs the C++ runtime.
 - **benchmark** executes the program. Use trusted, deterministic inputs that need no interactive input. Pass program arguments after `--`. Each process has a 60-second limit. The default is seven measured runs per variant, with one warm-up.
 
-Results go to a fresh directory under `out/`. Use `-o NEW_DIRECTORY` to choose another location. A failed link preserves the IR and report. Open the HTML file directly in a browser. GitHub displays the source of HTML files, so download the sample or open it from a checkout.
+All commands accept `--pipeline five` for the original custom passes. The standard O2 comparison now uses the target cost model with either selection. Results go to a fresh directory under `out/`. Use `-o NEW_DIRECTORY` to choose another location. A failed link preserves the IR and report. Open the HTML file directly in a browser. GitHub displays the source of HTML files, so download the sample or open it from a checkout.
 
 ## Build on Windows
 
@@ -64,9 +84,9 @@ cmake --build build --parallel 2
 ctest --test-dir build --output-on-failure
 ```
 
-## Benchmark example
+## Historical benchmark examples
 
-For a larger C++ example, see [heat diffusion](benchmarks/diffusion.cpp) and the [initial comparison](docs/diffusion-512/comparison.html). The original five-pass run used 133,171,200 cell updates per execution. To reproduce it on Windows, use the following commands from this revision.
+See the [initial comparison](docs/diffusion-512/comparison.html) for the original 133,171,200 cell updates per execution. To reproduce it on Windows, use the following commands from commit `86ddf14`.
 
 ```powershell
 ./build/llvm-optimizer benchmark benchmarks/diffusion.cpp --runs 16 -o out/diffusion-512 -- 512 7
@@ -91,4 +111,4 @@ The custom pipeline moved one multiplication. Its runtime range overlaps the bas
 
 ## Scope
 
-Each command takes one translation unit or textual IR module. The optimizer focuses on scalar integers and direct branches. It deliberately limits which operations can move or fold. Tests cover representative cases and do not prove equivalence for arbitrary programs. See [design and limitations](docs/design.md) for the exact rules.
+Each command takes one translation unit or textual IR module. The custom passes focus on scalar integers and direct branches. LLVM handles dependence checks, vector tails and unroll profitability. Tests cover representative cases and do not prove equivalence for arbitrary programs. See [design and limitations](docs/design.md) for the exact rules.

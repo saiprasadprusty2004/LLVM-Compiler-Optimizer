@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(LLVMCompilerOptimizer VERSION 1.0.0 LANGUAGES C CXX)
+project(LLVMCompilerOptimizer VERSION 1.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -28,6 +28,8 @@ add_library(optimizer STATIC
   src/passes/DeadCode.cpp
   src/passes/SCCP.cpp
   src/passes/LICM.cpp
+  src/passes/StrengthReduction.cpp
+  src/pipeline/Loops.cpp
   src/pipeline/Pipeline.cpp
   src/driver/Driver.cpp
   src/reports/Report.cpp
@@ -39,7 +41,8 @@ target_compile_options(optimizer PUBLIC ${LLVM_FLAGS})
 if(TARGET LLVM AND LLVM_LINK_LLVM_DYLIB)
   target_link_libraries(optimizer PUBLIC LLVM)
 else()
-  llvm_map_components_to_libnames(libs Core Analysis Passes IRReader Support TransformUtils)
+  llvm_map_components_to_libnames(libs Core Analysis Passes IRReader Support TransformUtils
+    Vectorize ScalarOpts native)
   target_link_libraries(optimizer PUBLIC ${libs})
 endif()
 add_executable(llvm-optimizer tools/llvm-optimizer/main.cpp)

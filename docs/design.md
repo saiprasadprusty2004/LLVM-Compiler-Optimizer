@@ -15,6 +15,13 @@ The [pipeline](../src/pipeline/Pipeline.cpp) uses LLVM's new pass manager. It in
 3. [SCCP](../src/passes/SCCP.cpp) tracks reachable edges and a three-state lattice of unknown, constant and varying values. It revisits users when facts change and joins reachable inputs at phi nodes. A new loop backedge can invalidate an earlier constant. Only after convergence does it replace constants, fold known conditional branches and remove unreachable blocks. Unsupported values are treated as varying.
 4. [LICM](../src/passes/LICM.cpp) visits inner loops first. An eligible instruction must be safe even for zero iterations and its operands must dominate the existing preheader terminator. The pass hoists only plain integer addition, subtraction and multiplication. It leaves loads, division and calls inside the loop.
 5. [Dead code elimination](../src/passes/DeadCode.cpp) starts with unused, trivially dead integer instructions. Removing a use can make the producer dead. Calls and memory operations are excluded.
+6. [Strength reduction](../src/passes/StrengthReduction.cpp) rewrites multiplication, unsigned division and unsigned remainder by powers of two greater than one into left shifts, logical right shifts and bit masks. It uses the operand's bit width and skips flagged multiplication, exact division, signed division and signed remainder.
+7. [Loop vectorization](../src/pipeline/Loops.cpp) feeds canonical loops to LLVM's vectorizer. Preparation simplifies control flow, eliminates repeated expressions, rotates loops, moves invariants and normalizes induction variables. LLVM decides whether grouping iterations is legal and profitable. It can emit runtime alias checks and a scalar remainder.
+8. [Loop unrolling](../src/pipeline/Loops.cpp) uses LLVM's O2 unrolling policy with partial unrolling enabled, runtime unrolling disabled and a full unroll limit of 32. It simplifies the resulting instructions and branches. When requested alone this stage prepares loops first.
+
+For stages 7 and 8 the rewrite totals count successful vectorization and unrolling remarks. The reports include the messages. The instruction deltas include preparation and cleanup. Stages 6 through 8 are skipped with `--pipeline five`.
+
+Both the extended pipeline and the standard O2 pipeline get a target machine for native IR. Earlier reports used a target-independent O2 pass builder. A direct Clang O2 build remains a separate comparison because the frontend and pipeline configuration can differ. The larger IR after vectorization includes checks and tail handling. Its instruction count alone cannot predict runtime.
 
 A rewrite counts an instruction replacement, hoist, branch fold or dead instruction deletion. Removing an unreachable block may remove several instructions in one rewrite. The verifier checks IR structure. Runtime checks address behavior on concrete inputs.
 
@@ -27,6 +34,8 @@ The runner captures stdout, stderr and exit status on each invocation. It compar
 After one warm-up for each executable, the runner rotates the starting variant each round. The runtime clock covers process startup, execution and output capture. Report rendering and reading back logs are outside that clock. IR optimization time is a single observation including pipeline setup and checks. The baseline has no IR pass time. The [report generator](../src/reports/Report.cpp) saves individual samples in JSON and renders counts, medians and ranges offline. The checked-in samples replace local workspace paths with a dot.
 
 ## Tests
+
+The loop fixtures check vector operations, preservation of volatile stores, full unrolling and explicit unroll suppression. The integration suite checks the 510-cell row including its scalar tail at multiple iteration counts. The strength-reduction tests cover power-of-two arithmetic and exclusions.
 
 [CTest runs the integration suite](../tests/integration/check.py) in a temporary path containing spaces. [FileCheck fixtures](../tests/ir) check both transformations and operations that must stay in place. Additional tests cover all 256 values of a small unsigned byte function, both sides of a runtime branch, loops of zero, one and five iterations, malformed IR, a missing entry point, output directory collisions, C and C++ linkage, and a deliberate mismatch between benchmark variants.
 

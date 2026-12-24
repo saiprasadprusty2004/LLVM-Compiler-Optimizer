@@ -21,7 +21,7 @@ void benchmark(const Options &o, const llvm::Module &base, Report &r) {
     std::vector<Change> changes;
     auto start = Clock::now();
     if (v.id == "optimized" || v.id == "combined")
-      custom(*m, "all", changes);
+      custom(*m, o.pass, changes);
     if (v.id == "o2" || v.id == "combined")
       standard(*m);
     v.optimizationMs = v.id == "baseline" ? 0.0 : elapsed(start);

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "command": "build",
+  "input": "diffusion.cpp",
+  "llvm": "23.1.8",
+  "cpu": "skylake",
+  "target": "x86_64-w64-windows-gnu",
+  "error": "",
+  "before": 214,
+  "after": 214,
+  "arguments": [],
+  "passes": [
+    {
+      "name": "fold",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0
+    },
+    {
+      "name": "simplify",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0
+    },
+    {
+      "name": "sccp",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0
+    },
+    {
+      "name": "licm",
+      "before": 214,
+      "after": 214,
+      "rewrites": 25
+    },
+    {
+      "name": "dce",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0
+    }
+  ],
+  "variants": []
+}

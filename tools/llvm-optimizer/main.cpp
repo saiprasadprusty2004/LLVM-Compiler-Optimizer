@@ -16,7 +16,9 @@ Usage: llvm-optimizer <analyze|build|benchmark> FILE [options] [-- args...]
   benchmark   Build and execute four variants of a trusted program
 
   -o DIR          New output directory (default out/<stem>-<action>)
-  --pass NAME     analyze one pass: fold, simplify, sccp, licm, dce
+  --pass NAME     analyze one pass: fold, simplify, sccp, licm, dce,
+                  strength-reduction, vectorize, unroll
+  --pipeline five Use the original five passes instead of the default eight
   --cxx           Link .ll with the C++ runtime
   --runs N        Measured runs per variant, 1 to 100 (default 7)
   -- args...      Arguments to the benchmark program
@@ -52,7 +54,9 @@ Options parse(int argc, char **argv) {
     std::string v = argv[++i];
     if (a == "-o" || a == "--output")
       o.out = fs::absolute(v);
-    else if (a == "--pass" && o.action == "analyze")
+    else if (a == "--pipeline" && v == "five" && o.pass == "all")
+      o.pass = "five";
+    else if (a == "--pass" && o.action == "analyze" && o.pass == "all" && v != "five")
       o.pass = v;
     else if (a == "--runs" && o.action == "benchmark") {
       auto end = v.data() + v.size();
@@ -81,7 +85,7 @@ int main(int argc, char **argv) try {
     return 0;
   }
   if (std::string(argv[1]) == "--version") {
-    std::cout << "llvm-optimizer 1.0 / LLVM " LLVM_VERSION_STRING "\n";
+    std::cout << "llvm-optimizer 1.1 / LLVM " LLVM_VERSION_STRING "\n";
     return 0;
   }
   auto o = parse(argc, argv);

@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "command": "benchmark",
+  "pipeline": "all",
+  "input": "diffusion.cpp",
+  "llvm": "23.1.8",
+  "cpu": "skylake",
+  "target": "x86_64-w64-windows-gnu",
+  "error": "",
+  "before": 214,
+  "after": 244,
+  "arguments": [
+    "512",
+    "7"
+  ],
+  "passes": [
+    {
+      "name": "fold",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0,
+      "remarks": []
+    },
+    {
+      "name": "simplify",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0,
+      "remarks": []
+    },
+    {
+      "name": "sccp",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0,
+      "remarks": []
+    },
+    {
+      "name": "licm",
+      "before": 214,
+      "after": 214,
+      "rewrites": 25,
+      "remarks": []
+    },
+    {
+      "name": "dce",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0,
+      "remarks": []
+    },
+    {
+      "name": "strength-reduction",
+      "before": 214,
+      "after": 214,
+      "rewrites": 3,
+      "remarks": []
+    },
+    {
+      "name": "vectorize",
+      "before": 214,
+      "after": 252,
+      "rewrites": 3,
+      "remarks": [
+        "main: vectorized loop (vectorization width: 4, interleaved count: 1)",
+        "main: vectorized loop (vectorization width: 2, interleaved count: 2)",
+        "_ZN12_GLOBAL__N_18simulateEPA512_jS1_jj: vectorized loop (vectorization width: 4, interleaved count: 1)"
+      ]
+    },
+    {
+      "name": "unroll",
+      "before": 252,
+      "after": 244,
+      "rewrites": 1,
+      "remarks": [
+        "main: completely unrolled epilogue loop with 2 iterations"
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "baseline",
+      "label": "Prepared IR",
+      "status": "matched",
+      "instructions": 214,
+      "optimization_ms": 0,
+      "exit_code": 0,
+      "samples_ms": [
+        985.42560000000003,
+        849.50099999999998,
+        840.02009999999996,
+        863.64570000000003,
+        861.71130000000005,
+        825.72059999999999,
+        877.33789999999999,
+        866.17679999999996,
+        938.60699999999997,
+        853.11360000000002,
+        867.72649999999999,
+        1025.5376000000001,
+        886.42949999999996,
+        878.51850000000002,
+        872.04510000000005,
+        880.94889999999998
+      ],
+      "median_ms": 869.88580000000002,
+      "min_ms": 825.72059999999999,
+      "max_ms": 1025.5376000000001
+    },
+    {
+      "id": "optimized",
+      "label": "Custom",
+      "status": "matched",
+      "instructions": 244,
+      "optimization_ms": 12.870799999999999,
+      "exit_code": 0,
+      "samples_ms": [
+        334.59350000000001,
+        286.47750000000002,
+        290.97640000000001,
+        303.43150000000003,
+        302.2989,
+        277.83960000000002,
+        342.27929999999998,
+        285.16160000000002,
+        331.56779999999998,
+        305.81549999999999,
+        321.11509999999998,
+        336.8646,
+        297.94040000000001,
+        322.15230000000003,
+        304.17129999999997,
+        302.15539999999999
+      ],
+      "median_ms": 303.8014,
+      "min_ms": 277.83960000000002,
+      "max_ms": 342.27929999999998
+    },
+    {
+      "id": "o2",
+      "label": "LLVM -O2",
+      "status": "matched",
+      "instructions": 242,
+      "optimization_ms": 18.3398,
+      "exit_code": 0,
+      "samples_ms": [
+        209.60550000000001,
+        190.42660000000001,
+        176.75049999999999,
+        188.4863,
+        175.02709999999999,
+        189.3108,
+        212.8613,
+        176.19319999999999,
+        194.12540000000001,
+        206.28190000000001,
+        299.94110000000001,
+        194.15960000000001,
+        180.35509999999999,
+        180.96039999999999,
+        179.11779999999999,
+        184.87119999999999
+      ],
+      "median_ms": 188.89855,
+      "min_ms": 175.02709999999999,
+      "max_ms": 299.94110000000001
+    },
+    {
+      "id": "combined",
+      "label": "Custom + LLVM -O2",
+      "status": "matched",
+      "instructions": 235,
+      "optimization_ms": 23.231200000000001,
+      "exit_code": 0,
+      "samples_ms": [
+        331.03960000000001,
+        323.06110000000001,
+        302.50659999999999,
+        320.28460000000001,
+        298.87079999999997,
+        312.55880000000002,
+        282.6771,
+        296.68200000000002,
+        294.23599999999999,
+        299.33159999999998,
+        288.42520000000002,
+        306.95319999999998,
+        296.1019,
+        290.2371,
+        316.56299999999999,
+        292.62790000000001
+      ],
+      "median_ms": 299.10119999999995,
+      "min_ms": 282.6771,
+      "max_ms": 331.03960000000001
+    }
+  ]
+}

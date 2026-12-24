@@ -63,6 +63,7 @@ std::string data(const Options &o, const Report &r) {
   js.object([&] {
     js.attribute("schema", 1);
     js.attribute("command", o.action);
+    js.attribute("pipeline", o.pass);
     js.attribute("input", json::fixUTF8(o.input.filename().string()));
     js.attribute("llvm", tools::version);
     js.attribute("cpu", sys::getHostCPUName());
@@ -81,6 +82,10 @@ std::string data(const Options &o, const Report &r) {
           js.attribute("before", p.before);
           js.attribute("after", p.after);
           js.attribute("rewrites", p.rewrites);
+          js.attributeArray("remarks", [&] {
+            for (const auto &msg : p.remarks)
+              js.value(json::fixUTF8(msg));
+          });
         });
     });
     js.attributeArray("variants", [&] {
@@ -145,15 +150,23 @@ void writeReport(const Options &o, const Report &r) {
          "single measurement including pass instrumentation. Compare Custom with Prepared IR, "
          "then Custom + LLVM -O2 with LLVM -O2.</p>";
   }
-  s << "<h2>Custom passes</h2><div "
+  s << "<h2>Optimizer stages</h2><div "
        "class=scroll><table><tr><th>Pass</th><th>Before</th><th>After</th><th>Rewrites</th></"
        "tr>";
   for (auto &p : r.changes)
     s << "<tr><td>" << p.pass << "</td><td>" << p.before << "</td><td>" << p.after
       << "</td><td>" << p.rewrites << "</td></tr>";
-  s << "</table></div><p>Counts refer to static IR instructions. Moving work out of a loop can "
-       "leave the count unchanged.</p>"
-    << "<h2>LLVM IR comparison</h2><div class=pair><section><h3>Prepared</h3><pre>"
+  s << "</table></div><p>Counts refer to static IR instructions. Loop preparation and cleanup "
+       "affect instruction counts. Vectorization and unrolling count successful LLVM loop "
+       "transformations.</p>";
+  for (const auto &p : r.changes)
+    if (!p.remarks.empty()) {
+      s << "<details open><summary>" << html(p.pass) << " · LLVM remarks</summary><ul>";
+      for (const auto &msg : p.remarks)
+        s << "<li style='overflow-wrap:anywhere'>" << html(msg) << "</li>";
+      s << "</ul></details>";
+    }
+  s << "<h2>LLVM IR comparison</h2><div class=pair><section><h3>Prepared</h3><pre>"
     << html(r.before) << "</pre></section><section><h3>After custom passes</h3><pre>"
     << html(r.after)
     << "</pre></section></div><footer><a href='report.json'>View JSON measurements</a> &nbsp; "

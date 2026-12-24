@@ -35,8 +35,11 @@ def check(tmp):
     example = ROOT / "examples/transform.ll"
     run(CLI, "analyze", example, "-o", tmp / "all")
     combined = report(tmp / "all")
-    assert len(combined["passes"]) == 5
-    assert all(p["rewrites"] > 0 for p in combined["passes"])
+    assert len(combined["passes"]) == 8
+    assert all(p["rewrites"] > 0 for p in combined["passes"][:5])
+    run(CLI, "analyze", example, "--pipeline", "five", "-o", tmp / "five")
+    assert len(report(tmp / "five")["passes"]) == 5
+    assert report(tmp / "five")["after"] == 11
     assert combined["before"] > combined["after"]
     run(CLI, "analyze", example, "-o", tmp / "all", ok=False)
     assert combined == report(tmp / "all")
@@ -120,6 +123,19 @@ define i32 @main(i32 %argc, ptr %argv) {
     failed = report(tmp / "mismatch")
     assert "differs" in failed["error"]
     assert all("median_ms" not in v for v in failed["variants"])
+
+    # A 510-cell row exercises a scalar remainder when the vector width is four.
+    diff = tmp / "diffusion"
+    run(CLI, "benchmark", ROOT / "benchmarks/diffusion.cpp", "--runs", "1",
+        "-o", diff, "--", "3", "7")
+    stages = {p["name"]: p for p in report(diff)["passes"]}
+    assert stages["strength-reduction"]["rewrites"] > 0
+    assert any("vectorized loop" in msg for msg in stages["vectorize"]["remarks"])
+    for steps, tuning in [(1, 1), (2, 15), (11, 8)]:
+        outputs = [run(diff / (name + (".exe" if os.name == "nt" else "")),
+                       str(steps), str(tuning)).stdout
+                   for name in ("baseline", "optimized", "o2", "combined")]
+        assert len(set(outputs)) == 1
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+#include "Loops.h"
 #include "optimizer/Optimizer.h"
 #include "optimizer/Passes.h"
 #include <llvm/IR/Module.h>
@@ -38,7 +39,7 @@ struct Managers {
   CGSCCAnalysisManager cgs;
   ModuleAnalysisManager modules;
   PassBuilder builder;
-  Managers() {
+  explicit Managers(TargetMachine *tm = nullptr) : builder(tm) {
     builder.registerModuleAnalyses(modules);
     builder.registerCGSCCAnalyses(cgs);
     builder.registerFunctionAnalyses(functions);
@@ -62,8 +63,9 @@ struct Stage {
   const char *id;
   Transform run;
 };
-const Stage stages[] = {
-    {"fold", fold}, {"simplify", simplify}, {"sccp", sccp}, {"licm", licm}, {"dce", eliminate}};
+const Stage stages[] = {{"fold", fold},     {"simplify", simplify},
+                        {"sccp", sccp},     {"licm", licm},
+                        {"dce", eliminate}, {"strength-reduction", reduceStrength}};
 } // namespace
 
 void promote(Module &m) {
@@ -77,9 +79,11 @@ void promote(Module &m) {
 }
 
 void custom(Module &m, const std::string &pass, std::vector<Change> &stats) {
-  Managers pm;
+  auto tm = targetFor(m);
+  Managers pm(tm.get());
   for (auto [id, fn] : stages) {
-    if (pass != "all" && pass != id)
+    const bool original = pass == "five" && fn != reduceStrength;
+    if (pass != "all" && pass != id && !original)
       continue;
     Change change{id, instructions(m), 0, 0};
     FunctionPassManager fpm;
@@ -91,12 +95,21 @@ void custom(Module &m, const std::string &pass, std::vector<Change> &stats) {
     change.after = instructions(m);
     stats.push_back(change);
   }
+  for (auto id : {"vectorize", "unroll"}) {
+    if (pass != "all" && pass != id)
+      continue;
+    Change change{id, instructions(m), 0, 0};
+    runLoopStage(m, pm.builder, pm.functions, change,
+                 change.pass == "vectorize" || pass == "unroll");
+    stats.push_back(std::move(change));
+  }
   if (stats.empty())
     throw std::runtime_error("Unknown pass: " + pass);
 }
 
 void standard(Module &m) {
-  Managers pm;
+  auto tm = targetFor(m);
+  Managers pm(tm.get());
   auto o2 = pm.builder.buildPerModuleDefaultPipeline(OptimizationLevel::O2);
   o2.run(m, pm.modules);
   verify(m);

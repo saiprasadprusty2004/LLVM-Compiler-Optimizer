@@ -1,0 +1,161 @@
+{
+  "input": "diffusion.cpp",
+  "arguments": [
+    "512",
+    "7"
+  ],
+  "llvm": "23.1.8",
+  "target": "x86_64-w64-windows-gnu",
+  "cpu": "skylake",
+  "rounds_ms": [
+    {
+      "five/optimized": 940.9092,
+      "combined": 325.3144,
+      "o2": 203.7181,
+      "clang-direct": 198.8216,
+      "optimized": 360.7354
+    },
+    {
+      "o2": 217.3039,
+      "clang-direct": 186.8233,
+      "optimized": 330.8375,
+      "five/optimized": 909.9263,
+      "combined": 298.882
+    },
+    {
+      "combined": 319.1654,
+      "o2": 197.427,
+      "clang-direct": 176.3853,
+      "optimized": 314.0945,
+      "five/optimized": 970.5952
+    },
+    {
+      "clang-direct": 213.9258,
+      "optimized": 369.4156,
+      "five/optimized": 1024.4158,
+      "combined": 419.8817,
+      "o2": 295.211
+    },
+    {
+      "optimized": 338.1608,
+      "five/optimized": 935.8335,
+      "combined": 345.0456,
+      "o2": 225.1459,
+      "clang-direct": 199.4984
+    },
+    {
+      "combined": 346.4244,
+      "optimized": 338.0438,
+      "clang-direct": 199.0265,
+      "o2": 214.9405,
+      "five/optimized": 961.2637
+    },
+    {
+      "o2": 215.2565,
+      "five/optimized": 969.1521,
+      "combined": 345.4073,
+      "optimized": 338.104,
+      "clang-direct": 197.0553
+    },
+    {
+      "clang-direct": 189.9711,
+      "o2": 219.3021,
+      "five/optimized": 1129.2041,
+      "combined": 292.6004,
+      "optimized": 339.7478
+    },
+    {
+      "five/optimized": 975.0583,
+      "combined": 341.5321,
+      "optimized": 332.1647,
+      "clang-direct": 207.1514,
+      "o2": 242.0761
+    },
+    {
+      "optimized": 440.0264,
+      "clang-direct": 240.1565,
+      "o2": 260.7243,
+      "five/optimized": 987.7286,
+      "combined": 354.1364
+    },
+    {
+      "o2": 232.9519,
+      "clang-direct": 186.4986,
+      "optimized": 341.6991,
+      "five/optimized": 1014.1738,
+      "combined": 381.8669
+    },
+    {
+      "combined": 391.3102,
+      "o2": 297.4744,
+      "clang-direct": 215.2819,
+      "optimized": 357.6111,
+      "five/optimized": 980.4437
+    },
+    {
+      "optimized": 360.1271,
+      "five/optimized": 1060.9601,
+      "combined": 322.7333,
+      "o2": 213.2978,
+      "clang-direct": 205.0566
+    },
+    {
+      "clang-direct": 211.7041,
+      "optimized": 364.2858,
+      "five/optimized": 1020.0631,
+      "combined": 354.0127,
+      "o2": 219.606
+    },
+    {
+      "five/optimized": 955.1575,
+      "combined": 350.5865,
+      "o2": 204.7323,
+      "clang-direct": 187.019,
+      "optimized": 314.3325
+    },
+    {
+      "o2": 187.4799,
+      "optimized": 295.4998,
+      "combined": 303.7839,
+      "clang-direct": 164.3022,
+      "five/optimized": 841.8065
+    },
+    {
+      "combined": 288.8414,
+      "clang-direct": 168.4126,
+      "five/optimized": 839.0259,
+      "o2": 181.819,
+      "optimized": 302.0702
+    },
+    {
+      "five/optimized": 904.8401,
+      "o2": 208.2841,
+      "optimized": 300.6377,
+      "combined": 301.3982,
+      "clang-direct": 172.2533
+    },
+    {
+      "clang-direct": 161.8461,
+      "five/optimized": 822.4161,
+      "o2": 165.358,
+      "optimized": 297.0267,
+      "combined": 311.8789
+    },
+    {
+      "optimized": 293.7104,
+      "combined": 278.2777,
+      "clang-direct": 165.6577,
+      "five/optimized": 860.8651,
+      "o2": 177.9264
+    }
+  ],
+  "warmups_per_binary": 1,
+  "output": "total=7800602700 weighted=1019073193687729 center=40830",
+  "medians_ms": {
+    "five/optimized": 965.2079,
+    "optimized": 338.0739,
+    "o2": 215.0985,
+    "combined": 333.42325,
+    "clang-direct": 193.51319999999998
+  }
+}
