@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LLVM Optimizer · v1.2 benchmark</title><style>
+*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;background:#f5f7f6;color:#17383e;margin:0}
+header{background:#102f34;border-top:5px solid #37cfac;color:#fff}
+main,header div{max-width:1120px;margin:auto;padding:30px 4%}
+h1,h2{letter-spacing:-.035em;line-height:1.2}h1{font-size:clamp(26px,4vw,40px);margin:12px 0}
+h2{font-size:22px;margin:30px 0 12px}small{font:600 12px monospace;letter-spacing:.09em;color:#8ae3cb}
+header p{margin:0;color:#d1e7e6}p{max-width:88ch}a{color:#106558}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile,section{background:white;border:1px solid #d4e2e0;border-radius:12px;overflow:auto}
+.tile{padding:16px 20px;color:#416165}.tile b{display:block;color:#102f34;font-size:30px;letter-spacing:-.04em}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 13px;border-bottom:1px solid #e3edeb}
+th{background:#e4eeec;color:#3e5c60;font-size:12px}th:first-child,td:first-child{text-align:left}
+tr:last-child td{border:0}tr:hover{background:#f1f9f7}.accent{background:#e6f7f1;font-weight:600}
+.track{height:10px;width:132px;background:#edf1f2;border-radius:4px}.bar{height:100%;border-radius:4px;background:#187b70}
+.warn{background:#c26d32}.ref{background:#5360a5}footer{margin:24px 0;color:#527175}
+@media(max-width:760px){.tiles{grid-template-columns:1fr}.tile{padding:9px 14px}.tile b{font-size:23px}}
+</style></head>
+    <body><header><div><small>LLVM OPTIMIZER 1.2 &nbsp; / &nbsp; DIFFUSION.CPP</small>
+    <h1>Moving LLVM -O2 ahead of loop preparation</h1>
+    <p>LLVM 23.1.8 · x86_64-w64-windows-gnu · skylake
+    · 133,171,200 cell updates per run</p></div></header>
+    <main><div class="tiles"><div class="tile">v1.1 combined<b>457.10 ms</b></div>
+    <div class="tile">v1.2 combined<b>333.92 ms</b></div>
+    <div class="tile">Speedup over v1.1<b>1.37×</b></div></div>
+    <p>The new median runtime was <strong>26.9% lower</strong>.
+    v1.2 finished ahead of v1.1 in 43 of 50 paired rounds.
+    The new median was 1.054× the time of LLVM -O2 alone and
+    1.094× the time of a direct Clang -O2 build.</p>
+    <h2>Runtime and vector loads</h2><p>Shorter bars indicate faster runs.
+    The last two columns count vector loads and values carried between iterations
+    in the inner loop of the optimized IR. Dashes indicate unexamined builds.</p>
+    <section><table><tr><th>Pipeline</th><th>Median (ms)</th><th>Runtime</th>
+    <th>Middle 50% (ms)</th><th>Loads</th><th>Carried</th></tr><tr class="">
+        <td>v1.1 combined</td><td>457.10</td><td><div class="track">
+        <div class="bar warn" style="width:95.23%"></div>
+        </div></td><td>336.35 – 603.67</td><td>5</td>
+        <td>0</td></tr><tr class="accent">
+        <td>v1.2 combined</td><td>333.92</td><td><div class="track">
+        <div class="bar " style="width:69.57%"></div>
+        </div></td><td>237.21 – 483.99</td><td>3</td>
+        <td>2</td></tr><tr class="">
+        <td>LLVM -O2</td><td>316.93</td><td><div class="track">
+        <div class="bar ref" style="width:66.03%"></div>
+        </div></td><td>232.80 – 510.19</td><td>3</td>
+        <td>2</td></tr><tr class="">
+        <td>Clang -O2</td><td>305.33</td><td><div class="track">
+        <div class="bar ref" style="width:63.61%"></div>
+        </div></td><td>219.51 – 430.48</td><td>—</td>
+        <td>—</td></tr><tr class="">
+        <td>Custom eight stages</td><td>479.99</td><td><div class="track">
+        <div class="bar ref" style="width:100.00%"></div>
+        </div></td><td>405.86 – 597.80</td><td>—</td>
+        <td>—</td></tr></table></section><h2>Consistency across sessions</h2>
+    <p>All rounds contribute to the pooled medians above. These separate session medians
+    show how the same programs varied over time. All values are in milliseconds.</p>
+    <section><table><tr><th>Seed</th><th>v1.1 combined</th><th>v1.2 combined</th><th>LLVM -O2</th><th>Clang -O2</th><th>Custom eight stages</th></tr><tr><td>1207</td><td>336.05</td><td>247.44</td><td>232.58</td><td>219.40</td><td>415.21</td></tr><tr><td>2127</td><td>548.24</td><td>432.14</td><td>483.45</td><td>409.35</td><td>580.76</td></tr></table></section><h2>What changed</h2>
+    <p>v1.1 ran all eight stages before LLVM -O2. v1.2 runs the six scalar passes,
+    then LLVM -O2, then loop preparation, vectorization and unrolling.
+    Neighboring cells share inputs. Carrying a vector into the next iteration
+    lets the loop reuse those inputs. Static load counts describe the IR only.</p>
+    <h2>Verification and timing</h2><p>Prepared, baseline, custom and LLVM -O2 IR
+    matched byte for byte across versions. Each build passed three small cases and
+    one warm-up per session. All 250 measured runs produced the same checksum,
+    empty stderr and zero exit status.</p><code>total=7800602700 weighted=1019073193687729 center=40830</code>
+    <p>The simulation ran 512 steps with tuning 7 on a 512 × 512 grid. The timing
+    includes startup and output capture. Each executable ran equally often in each
+    position. Small differences can vary between sessions. The four-way CLI report
+    uses a separate timing series.</p><footer><a href="comparison.json">Paired samples</a>
+    · <a href="report.html">Four-way CLI report</a> · <a href="report.json">Pass counts</a>
+    </footer></main></body></html>

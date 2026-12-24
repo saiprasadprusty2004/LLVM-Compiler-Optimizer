@@ -62,6 +62,7 @@ std::string data(const Options &o, const Report &r) {
   json::OStream js(stream, 2);
   js.object([&] {
     js.attribute("schema", 1);
+    js.attribute("optimizer", OPTIMIZER_VERSION);
     js.attribute("command", o.action);
     js.attribute("pipeline", o.pass);
     js.attribute("input", json::fixUTF8(o.input.filename().string()));
@@ -75,19 +76,25 @@ std::string data(const Options &o, const Report &r) {
       for (auto &a : o.args)
         js.value(json::fixUTF8(a));
     });
-    js.attributeArray("passes", [&] {
-      for (auto &p : r.changes)
+    auto stages = [&](const std::vector<Change> &changes) {
+      for (auto &p : changes)
         js.object([&] {
           js.attribute("name", p.pass);
           js.attribute("before", p.before);
           js.attribute("after", p.after);
-          js.attribute("rewrites", p.rewrites);
+          if (p.pass == "llvm-o2")
+            js.attribute("rewrites", nullptr);
+          else
+            js.attribute("rewrites", p.rewrites);
           js.attributeArray("remarks", [&] {
             for (const auto &msg : p.remarks)
               js.value(json::fixUTF8(msg));
           });
         });
-    });
+    };
+    js.attributeArray("passes", [&] { stages(r.changes); });
+    if (!r.variants.empty())
+      js.attributeArray("combined_passes", [&] { stages(r.combinedChanges); });
     js.attributeArray("variants", [&] {
       for (auto &v : r.variants)
         js.object([&] {
@@ -120,16 +127,17 @@ void writeReport(const Options &o, const Report &r) {
   for (auto &p : r.changes)
     changes += p.rewrites;
   std::ostringstream s;
-  s << pageHead << "<header><div><small>LLVM Optimizer &nbsp; / &nbsp; " << o.action
-    << "</small><h1>" << html(o.input.filename().string()) << "</h1><p>LLVM " << tools::version
-    << " &nbsp; &middot; &nbsp; " << html(r.target) << " &nbsp; &middot; &nbsp; "
-    << html(llvm::sys::getHostCPUName().str()) << "</p></div></header><main>";
+  s << pageHead << "<header><div><small>LLVM Optimizer " OPTIMIZER_VERSION " &nbsp; / &nbsp; "
+    << o.action << "</small><h1>" << html(o.input.filename().string()) << "</h1><p>LLVM "
+    << tools::version << " &nbsp; &middot; &nbsp; " << html(r.target)
+    << " &nbsp; &middot; &nbsp; " << html(llvm::sys::getHostCPUName().str())
+    << "</p></div></header><main>";
   if (!r.error.empty())
     s << "<div class=error>Run incomplete. " << html(r.error) << "</div>";
-  s << "<dl><div><dt>Prepared IR</dt><dd>" << r.initialCount
-    << "</dd></div><div><dt>Custom IR</dt><dd>"
+  s << "<dl><div><dt>Prepared IR</dt><dd>" << r.initialCount << "</dd></div><div><dt>"
+    << (o.pass == "combined" ? "Combined" : "Custom") << " IR</dt><dd>"
     << (r.after.empty() ? "—" : std::to_string(r.finalCount))
-    << "</dd></div><div><dt>Rewrites</dt><dd>" << changes << "</dd></div></dl>";
+    << "</dd></div><div><dt>Custom rewrites</dt><dd>" << changes << "</dd></div></dl>";
   if (!r.variants.empty() && r.error.empty()) {
     s << "<h2>Four pipelines</h2><p><strong>Outputs and exit codes match.</strong> " << o.runs
       << " timed runs per pipeline after one warm-up. Lower bars represent smaller "
@@ -148,27 +156,36 @@ void writeReport(const Options &o, const Report &r) {
     }
     s << "</table></div><p>Runtime includes startup and output capture. IR pipeline time is a "
          "single measurement including pass instrumentation. Compare Custom with Prepared IR, "
-         "then Custom + LLVM -O2 with LLVM -O2.</p>";
+         "then Combined with LLVM -O2.</p>";
   }
-  s << "<h2>Optimizer stages</h2><div "
-       "class=scroll><table><tr><th>Pass</th><th>Before</th><th>After</th><th>Rewrites</th></"
-       "tr>";
-  for (auto &p : r.changes)
-    s << "<tr><td>" << p.pass << "</td><td>" << p.before << "</td><td>" << p.after
-      << "</td><td>" << p.rewrites << "</td></tr>";
-  s << "</table></div><p>Counts refer to static IR instructions. Loop preparation and cleanup "
+  auto stages = [&](const char *title, const std::vector<Change> &changes) {
+    s << "<h2>" << title
+      << "</h2><div "
+         "class=scroll><table><tr><th>Pass</th><th>Before</th><th>After</th><th>Rewrites</th></"
+         "tr>";
+    for (auto &p : changes)
+      s << "<tr><td>" << p.pass << "</td><td>" << p.before << "</td><td>" << p.after
+        << "</td><td>" << (p.pass == "llvm-o2" ? "—" : std::to_string(p.rewrites))
+        << "</td></tr>";
+    s << "</table></div>";
+    for (const auto &p : changes)
+      if (!p.remarks.empty()) {
+        s << "<details open><summary>" << html(p.pass) << " · LLVM remarks</summary><ul>";
+        for (const auto &msg : p.remarks)
+          s << "<li style='overflow-wrap:anywhere'>" << html(msg) << "</li>";
+        s << "</ul></details>";
+      }
+  };
+  stages(o.pass == "combined" ? "Combined stages" : "Custom stages", r.changes);
+  if (!r.combinedChanges.empty())
+    stages("Combined stages", r.combinedChanges);
+  s << "<p>Counts refer to static IR instructions. Loop preparation and cleanup "
        "affect instruction counts. Vectorization and unrolling count successful LLVM loop "
-       "transformations.</p>";
-  for (const auto &p : r.changes)
-    if (!p.remarks.empty()) {
-      s << "<details open><summary>" << html(p.pass) << " · LLVM remarks</summary><ul>";
-      for (const auto &msg : p.remarks)
-        s << "<li style='overflow-wrap:anywhere'>" << html(msg) << "</li>";
-      s << "</ul></details>";
-    }
+       "transformations. LLVM -O2 is measured as one stage with no rewrite count.</p>";
   s << "<h2>LLVM IR comparison</h2><div class=pair><section><h3>Prepared</h3><pre>"
-    << html(r.before) << "</pre></section><section><h3>After custom passes</h3><pre>"
-    << html(r.after)
+    << html(r.before) << "</pre></section><section><h3>"
+    << (o.pass == "combined" ? "After combined pipeline" : "After custom passes")
+    << "</h3><pre>" << html(r.after)
     << "</pre></section></div><footer><a href='report.json'>View JSON measurements</a> &nbsp; "
        "/ &nbsp; LLVM Optimizer</footer></main></body></html>";
   save(o.out / "report.html", s.str());

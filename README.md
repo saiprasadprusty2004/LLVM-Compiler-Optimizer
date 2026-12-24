@@ -4,13 +4,39 @@
 
 Inspect eight optimization stages, build an executable, and compare four pipelines from one C, C++ or LLVM IR file. The default pipeline combines six custom integer and control-flow passes with LLVM's loop vectorizer and unroller. This C++20 project uses LLVM 23 and produces offline HTML and JSON reports.
 
-## Compare the new loop optimizations
+## v1.2 moves LLVM -O2 ahead of loop preparation
+
+[Paired benchmark report](docs/diffusion-v12/comparison.html) · [All 250 samples](docs/diffusion-v12/comparison.json) · [Four-way CLI report](docs/diffusion-v12/report.html) · [Reproduce the comparison](benchmarks/order/README.md)
+
+The combined pipeline runs **six scalar passes → LLVM -O2 → loop preparation and vectorization → unrolling and cleanup**. In the [diffusion simulation](benchmarks/diffusion.cpp), LLVM can now reuse two neighboring vectors across iterations. The inner loop contains three vector loads instead of five. The standalone eight-stage pipeline and the LLVM -O2 control are unchanged.
+
+On Windows with LLVM 23.1.8, v1.2 reduced the pooled median runtime by **26.9%** and finished ahead of v1.1 in **43 of 50 paired rounds**. Each run updated 133,171,200 cells. All five builds produced the same checksum.
+
+| Pipeline | Session 1 median | Session 2 median | Pooled median |
+| --- | ---: | ---: | ---: |
+| v1.1 combined | 336.05 ms | 548.24 ms | 457.10 ms |
+| **v1.2 combined** | **247.44 ms** | **432.14 ms** | **333.92 ms** |
+| LLVM -O2 | 232.58 ms | 483.45 ms | 316.93 ms |
+| Direct Clang -O2 | 219.40 ms | 409.35 ms | 305.33 ms |
+| Custom eight stages | 415.21 ms | 580.76 ms | 479.99 ms |
+
+Each session used 25 rounds with balanced execution positions. Timings varied substantially between sessions. The two sessions agree on the improvement over v1.1 and disagree on the ranking against LLVM -O2. The four-way CLI report is a separate run. See the [design notes](docs/design.md#combined-pipeline-in-v12) for the pass-order investigation.
+
+```sh
+./build/llvm-optimizer analyze benchmarks/diffusion.cpp --pipeline combined
+./build/llvm-optimizer build benchmarks/diffusion.cpp --pipeline combined
+./build/llvm-optimizer benchmark benchmarks/diffusion.cpp --runs 16 -- 512 7
+```
+
+The benchmark includes Combined by default. Use `--pipeline combined` for analyze or build. The HTML and JSON reports show the actual stage sequence and instruction counts.
+
+## Earlier loop optimizations in v1.1
 
 [v1.1 comparison report](docs/diffusion-eight/comparison.html) · [Paired timing samples](docs/diffusion-eight/comparison.json) · [IR and pass remarks](docs/diffusion-eight/report.html)
 
 On the 512-step [heat diffusion simulation](benchmarks/diffusion.cpp), the extended pipeline reduced median runtime from **965.21 ms to 338.07 ms** across 20 paired rounds on Windows. A direct Clang 23.1.8 `-O2` build took **193.51 ms**. This closes 81.3% of the original time gap on this workload. The extended pipeline followed by LLVM O2 took 333.42 ms, slower than target-aware LLVM O2 alone at 215.10 ms.
 
-After building, run this comparison from a PowerShell session configured as described below. Use fresh output directories for subsequent runs. The first command also produces the standard four-way report in a separate timing series.
+To reproduce this earlier comparison, build the `v1.1` tag and run these commands in a PowerShell session configured as described below. Use fresh output directories for subsequent runs. The first command also produces the standard four-way report in a separate timing series.
 
 ```powershell
 ./build/llvm-optimizer benchmark benchmarks/diffusion.cpp --runs 16 -o out/diffusion-eight -- 512 7

@@ -78,9 +78,9 @@ void promote(Module &m) {
   verify(m);
 }
 
-void custom(Module &m, const std::string &pass, std::vector<Change> &stats) {
-  auto tm = targetFor(m);
-  Managers pm(tm.get());
+namespace {
+void scalarStages(Module &m, Managers &pm, const std::string &pass,
+                  std::vector<Change> &stats) {
   for (auto [id, fn] : stages) {
     const bool original = pass == "five" && fn != reduceStrength;
     if (pass != "all" && pass != id && !original)
@@ -95,6 +95,9 @@ void custom(Module &m, const std::string &pass, std::vector<Change> &stats) {
     change.after = instructions(m);
     stats.push_back(change);
   }
+}
+
+void loopStages(Module &m, Managers &pm, const std::string &pass, std::vector<Change> &stats) {
   for (auto id : {"vectorize", "unroll"}) {
     if (pass != "all" && pass != id)
       continue;
@@ -103,7 +106,16 @@ void custom(Module &m, const std::string &pass, std::vector<Change> &stats) {
                  change.pass == "vectorize" || pass == "unroll");
     stats.push_back(std::move(change));
   }
-  if (stats.empty())
+}
+} // namespace
+
+void custom(Module &m, const std::string &pass, std::vector<Change> &stats) {
+  auto tm = targetFor(m);
+  Managers pm(tm.get());
+  auto start = stats.size();
+  scalarStages(m, pm, pass, stats);
+  loopStages(m, pm, pass, stats);
+  if (stats.size() == start)
     throw std::runtime_error("Unknown pass: " + pass);
 }
 
@@ -113,5 +125,24 @@ void standard(Module &m) {
   auto o2 = pm.builder.buildPerModuleDefaultPipeline(OptimizationLevel::O2);
   o2.run(m, pm.modules);
   verify(m);
+}
+
+void combined(Module &m, const std::string &pass, std::vector<Change> &stats) {
+  auto tm = targetFor(m);
+  {
+    Managers pm(tm.get());
+    scalarStages(m, pm, pass, stats);
+  }
+  // Give O2's GVN a chance to reuse neighboring loads before loop rotation
+  // and induction-variable normalization change the stencil's address expressions.
+  Change o2{"llvm-o2", instructions(m), 0, 0};
+  standard(m);
+  o2.after = instructions(m);
+  stats.push_back(std::move(o2));
+  if (pass == "all") {
+    // The module pipeline can replace entire functions. Start with fresh analyses.
+    Managers pm(tm.get());
+    loopStages(m, pm, pass, stats);
+  }
 }
 } // namespace opt

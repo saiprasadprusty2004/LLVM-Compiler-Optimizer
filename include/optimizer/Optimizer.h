@@ -33,7 +33,7 @@ struct Variant {
 struct Report {
   std::string before, after, error, target;
   unsigned initialCount = 0, finalCount = 0;
-  std::vector<Change> changes;
+  std::vector<Change> changes, combinedChanges;
   std::vector<Variant> variants;
 };
 std::unique_ptr<llvm::Module> prepare(const Options &, llvm::LLVMContext &);
@@ -41,6 +41,7 @@ void verify(const llvm::Module &);
 unsigned instructions(const llvm::Module &);
 std::string ir(const llvm::Module &);
 void custom(llvm::Module &, const std::string &, std::vector<Change> &);
+void combined(llvm::Module &, const std::string &, std::vector<Change> &);
 void standard(llvm::Module &);
 void save(const fs::path &, const std::string &);
 std::string read(const fs::path &);

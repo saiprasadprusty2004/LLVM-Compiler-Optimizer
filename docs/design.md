@@ -25,6 +25,14 @@ Both the extended pipeline and the standard O2 pipeline get a target machine for
 
 A rewrite counts an instruction replacement, hoist, branch fold or dead instruction deletion. Removing an unreachable block may remove several instructions in one rewrite. The verifier checks IR structure. Runtime checks address behavior on concrete inputs.
 
+## Combined pipeline in v1.2
+
+The combined variant runs stages 1–6, LLVM's target-aware default O2 pipeline, then stages 7–8. Loop preparation belongs to stage 7. LLVM can itself vectorize and unroll during O2. The final two stages only report additional transformations. They use fresh analysis managers because O2 can replace functions. The five-pass benchmark still combines stages 1–5 with O2.
+
+In the [diffusion loop](../benchmarks/diffusion.cpp), adjacent output cells use overlapping input values. In v1.1, preparing loops before O2 interfered with LLVM's ability to eliminate redundant loads. Moving O2 earlier let the vector loop carry two values across iterations and use three vector loads instead of five. The [experiment](../benchmarks/order/README.md) isolates rotation and induction-variable normalization and includes a control with load partial redundancy elimination disabled. This behavior depends on the loop, target and LLVM version.
+
+Use `--pipeline combined` with analyze or build to run the same sequence as the combined benchmark. The JSON field `passes` describes the selected standalone pipeline. In benchmark mode `passes` describes Custom and `combined_passes` describes Combined. The aggregate `llvm-o2` entry has a null rewrite count because only its instruction totals are instrumented.
+
 ## Measurements
 
 The [benchmark runner](../src/benchmarks/Benchmark.cpp) clones one prepared module four times. The baseline performs no extra IR optimization. The standard comparison uses LLVM's default per-module O2 pipeline. Every variant uses the same `llc -O=2` object generation and the same link driver. This isolates the IR pipelines from frontend differences. It is not an end-to-end comparison of Clang compiler flags.

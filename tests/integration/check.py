@@ -24,6 +24,10 @@ def report(folder):
 
 
 def check(tmp):
+    assert "llvm-optimizer 1.2 / LLVM 23" in run(CLI, "--version").stdout
+    scalar = ["fold", "simplify", "sccp", "licm", "dce", "strength-reduction"]
+    loops = ["vectorize", "unroll"]
+    order = scalar + ["llvm-o2"] + loops
     # Test every pass on its own, including at least one negative case.
     for source in sorted((ROOT / "tests/ir").glob("*.ll")):
         folder = tmp / source.stem
@@ -35,7 +39,7 @@ def check(tmp):
     example = ROOT / "examples/transform.ll"
     run(CLI, "analyze", example, "-o", tmp / "all")
     combined = report(tmp / "all")
-    assert len(combined["passes"]) == 8
+    assert [p["name"] for p in combined["passes"]] == scalar + loops
     assert all(p["rewrites"] > 0 for p in combined["passes"][:5])
     run(CLI, "analyze", example, "--pipeline", "five", "-o", tmp / "five")
     assert len(report(tmp / "five")["passes"]) == 5
@@ -43,6 +47,13 @@ def check(tmp):
     assert combined["before"] > combined["after"]
     run(CLI, "analyze", example, "-o", tmp / "all", ok=False)
     assert combined == report(tmp / "all")
+    run(CLI, "analyze", example, "--pipeline", "combined", "-o", tmp / "full")
+    assert [p["name"] for p in report(tmp / "full")["passes"]] == order
+    run(CLI, "analyze", example, "--pass", "combined", "-o", tmp / "invalid", ok=False)
+    run(CLI, "benchmark", ROOT / "examples/sum.c", "--pipeline", "five",
+        "--runs", "1", "-o", tmp / "legacy")
+    legacy = report(tmp / "legacy")
+    assert [p["name"] for p in legacy["combined_passes"]] == scalar[:5] + ["llvm-o2"]
 
     # Compare the pipeline against an independently computed result for every
     # possible i8 input. The two paths merge at a phi and wrap at 8 bits.
@@ -131,6 +142,19 @@ define i32 @main(i32 %argc, ptr %argv) {
     stages = {p["name"]: p for p in report(diff)["passes"]}
     assert stages["strength-reduction"]["rewrites"] > 0
     assert any("vectorized loop" in msg for msg in stages["vectorize"]["remarks"])
+    result = report(diff)
+    pipeline = result["combined_passes"]
+    assert [p["name"] for p in pipeline] == order
+    assert pipeline[6]["rewrites"] is None
+    assert pipeline[0]["before"] == result["before"]
+    assert all(a["after"] == b["before"] for a, b in zip(pipeline, pipeline[1:]))
+    assert pipeline[-1]["after"] == result["variants"][-1]["instructions"]
+    assert "Combined stages" in (diff / "report.html").read_text(encoding="utf-8")
+    built = tmp / "combined"
+    run(CLI, "build", ROOT / "benchmarks/diffusion.cpp", "--pipeline", "combined", "-o", built)
+    assert report(built)["passes"] == pipeline
+    assert (built / "optimized.ll").read_bytes() == (diff / "combined.ll").read_bytes()
+    assert run(built / EXE, "3", "7").stdout == (diff / "baseline.stdout").read_text()
     for steps, tuning in [(1, 1), (2, 15), (11, 8)]:
         outputs = [run(diff / (name + (".exe" if os.name == "nt" else "")),
                        str(steps), str(tuning)).stdout

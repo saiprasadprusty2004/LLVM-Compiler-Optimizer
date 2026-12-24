@@ -14,16 +14,18 @@ void benchmark(const Options &o, const llvm::Module &base, Report &r) {
   r.variants = {{"baseline", "Prepared IR"},
                 {"optimized", "Custom"},
                 {"o2", "LLVM -O2"},
-                {"combined", "Custom + LLVM -O2"}};
+                {"combined", "Combined"}};
   std::vector<fs::path> binaries;
   for (auto &v : r.variants) {
     auto m = llvm::CloneModule(base);
     std::vector<Change> changes;
     auto start = Clock::now();
-    if (v.id == "optimized" || v.id == "combined")
+    if (v.id == "optimized")
       custom(*m, o.pass, changes);
-    if (v.id == "o2" || v.id == "combined")
+    else if (v.id == "o2")
       standard(*m);
+    else if (v.id == "combined")
+      combined(*m, o.pass, r.combinedChanges);
     v.optimizationMs = v.id == "baseline" ? 0.0 : elapsed(start);
     verify(*m);
     v.instructions = instructions(*m);

@@ -16,7 +16,7 @@ def render(folder, report):
         "five/optimized": "Original five passes",
         "optimized": "Extended eight stages",
         "o2": "LLVM -O2",
-        "combined": "Eight stages + LLVM -O2",
+        "combined": "Combined pipeline",
         "clang-direct": "Clang -O2",
     }
     times = report["medians_ms"]
@@ -51,7 +51,7 @@ def render(folder, report):
     <p>Gap closed measures the time saved divided by the original difference between
     five passes and Clang. All comparisons use the same set of timed rounds.</p>
     <p>LLVM -O2 took {times['o2']:.2f} ms alone and {times['combined']:.2f} ms
-    following the extended pipeline. Both use the same target cost model.</p>
+    in the combined pipeline. Both use the same target cost model.</p>
     <strong>All {len(rounds)*len(times)} measured runs matched the reference output.</strong>
     </section></div><h2>Variation across rounds</h2><div class="scroll"><table>
     <tr><th>Pipeline</th><th>Middle 50% (ms)</th><th>Median (ms)</th><th>Time vs Clang</th></tr>""")

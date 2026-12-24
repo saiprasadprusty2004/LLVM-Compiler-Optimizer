@@ -19,6 +19,8 @@ Usage: llvm-optimizer <analyze|build|benchmark> FILE [options] [-- args...]
   --pass NAME     analyze one pass: fold, simplify, sccp, licm, dce,
                   strength-reduction, vectorize, unroll
   --pipeline five Use the original five passes instead of the default eight
+  --pipeline combined
+                  Analyze or build with six scalar passes, LLVM -O2, then loops
   --cxx           Link .ll with the C++ runtime
   --runs N        Measured runs per variant, 1 to 100 (default 7)
   -- args...      Arguments to the benchmark program
@@ -54,9 +56,11 @@ Options parse(int argc, char **argv) {
     std::string v = argv[++i];
     if (a == "-o" || a == "--output")
       o.out = fs::absolute(v);
-    else if (a == "--pipeline" && v == "five" && o.pass == "all")
-      o.pass = "five";
-    else if (a == "--pass" && o.action == "analyze" && o.pass == "all" && v != "five")
+    else if (a == "--pipeline" && o.pass == "all" &&
+             (v == "five" || (v == "combined" && o.action != "benchmark")))
+      o.pass = v;
+    else if (a == "--pass" && o.action == "analyze" && o.pass == "all" && v != "five" &&
+             v != "combined" && v != "all")
       o.pass = v;
     else if (a == "--runs" && o.action == "benchmark") {
       auto end = v.data() + v.size();
@@ -85,7 +89,7 @@ int main(int argc, char **argv) try {
     return 0;
   }
   if (std::string(argv[1]) == "--version") {
-    std::cout << "llvm-optimizer 1.1 / LLVM " LLVM_VERSION_STRING "\n";
+    std::cout << "llvm-optimizer " OPTIMIZER_VERSION " / LLVM " LLVM_VERSION_STRING "\n";
     return 0;
   }
   auto o = parse(argc, argv);
@@ -102,7 +106,10 @@ int main(int argc, char **argv) try {
     if (o.action == "benchmark")
       benchmark(o, *m, r);
     else {
-      custom(*m, o.pass, r.changes);
+      if (o.pass == "combined")
+        combined(*m, "all", r.changes);
+      else
+        custom(*m, o.pass, r.changes);
       r.after = ir(*m);
       r.finalCount = instructions(*m);
       save(o.out / "optimized.ll", r.after);
