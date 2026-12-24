@@ -2,13 +2,36 @@
 
 [![Ubuntu tests](https://github.com/saiprasadprusty2004/LLVM-Compiler-Optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/saiprasadprusty2004/LLVM-Compiler-Optimizer/actions/workflows/ci.yml)
 
-Inspect eight optimization stages, build an executable, and compare four pipelines from one C, C++ or LLVM IR file. The default pipeline combines six custom integer and control-flow passes with LLVM's loop vectorizer and unroller. This C++20 project uses LLVM 23 and produces offline HTML and JSON reports.
+Inspect nine optimization stages, build an executable, and compare four pipelines from one C, C++ or LLVM IR file. The C++20 optimizer uses LLVM 23 and writes offline HTML and JSON reports.
+
+## v1.3 · Native CPU targeting and matrix tiling
+
+[Benchmark report](docs/native-v13/comparison.html) · [Paired results](docs/native-v13/summary.json) · [Reproduce all four workloads](benchmarks/suite/README.md) · [Tiling implementation](src/passes/Tiling.cpp)
+
+**The tiled matrix program completed in 67.08 ms versus 104.28 ms for Clang, a 1.55× speedup by median runtime.** It beat direct Clang `-O2 -march=native` in 38 of 40 rounds on an Intel Core i7-10750H with LLVM 23.1.8 on Windows. Disabling tiling gave a median of 104.71 ms.
+
+| Workload | Clang native | v1.3 native | v1.3 untiled | v1.3 wins vs Clang |
+| --- | ---: | ---: | ---: | ---: |
+| Matrix multiplication | 104.28 ms | **67.08 ms** | 104.71 ms | 38/40 |
+| Heat diffusion | 76.24 ms | 79.57 ms | 81.40 ms | 12/40 |
+| 0/1 knapsack | 102.98 ms | 102.96 ms | 103.45 ms | 23/40 |
+| Breadth-first search | 166.96 ms | 159.62 ms | 167.11 ms | 20/40 |
+
+The table shows pooled medians for two inputs. The [report](docs/native-v13/comparison.html) also shows within-round differences, including a **34.0%** median time reduction for the matrix workload. The pass left the other three programs' IR unchanged. Timing variation and the duplicate Clang control make small leads inconclusive. All 640 timed executions matched the reference output.
+
+```sh
+./build/llvm-optimizer analyze benchmarks/suite/matrix.cpp --pass tile --march=native
+./build/llvm-optimizer build benchmarks/suite/matrix.cpp --pipeline combined --march=native
+./build/llvm-optimizer benchmark benchmarks/suite/matrix.cpp --march=native --runs 7 -- 24 7
+```
+
+The default target remains portable. Use `--march=native` or `-march=native` for the current host. Native executables may require instructions unavailable on another CPU. Tiling runs automatically on eligible loops. Add `--no-tiling` for a matched control. The combined pipeline runs six scalar passes, matrix tiling, LLVM O2, then vectorization and unrolling. See the [eligibility rules](docs/design.md#matrix-tiling-and-native-targeting).
 
 ## v1.2 moves LLVM -O2 ahead of loop preparation
 
 [Paired benchmark report](docs/diffusion-v12/comparison.html) · [All 250 samples](docs/diffusion-v12/comparison.json) · [Four-way CLI report](docs/diffusion-v12/report.html) · [Reproduce the comparison](benchmarks/order/README.md)
 
-The combined pipeline runs **six scalar passes → LLVM -O2 → loop preparation and vectorization → unrolling and cleanup**. In the [diffusion simulation](benchmarks/diffusion.cpp), LLVM can now reuse two neighboring vectors across iterations. The inner loop contains three vector loads instead of five. The standalone eight-stage pipeline and the LLVM -O2 control are unchanged.
+The v1.2 combined pipeline ran **six scalar passes → LLVM -O2 → loop preparation and vectorization → unrolling and cleanup**. In the [diffusion simulation](benchmarks/diffusion.cpp), LLVM could reuse two neighboring vectors across iterations. The inner loop contained three vector loads instead of five.
 
 On Windows with LLVM 23.1.8, v1.2 reduced the pooled median runtime by **26.9%** and finished ahead of v1.1 in **43 of 50 paired rounds**. Each run updated 133,171,200 cells. All five builds produced the same checksum.
 
@@ -72,7 +95,7 @@ After building, run these commands from the repository root. On Windows, use the
 ./build/llvm-optimizer benchmark benchmarks/mix.c --runs 9 -- 100000000
 ```
 
-- **analyze** saves `prepared.ll`, `optimized.ll`, `report.html` and `report.json`. Select a stage with `--pass fold|simplify|sccp|licm|dce|strength-reduction|vectorize|unroll`. The loop stages include preparation. A standalone function needs no entry point.
+- **analyze** saves `prepared.ll`, `optimized.ll`, `report.html` and `report.json`. Select a stage with `--pass fold|simplify|sccp|licm|dce|strength-reduction|tile|vectorize|unroll`. The vectorizer and unroller include preparation. A standalone function needs no entry point.
 - **build** also writes `optimized.exe` on Windows or `optimized` on Linux. It links complete programs for the local target. Use `--cxx` for an IR file that needs the C++ runtime.
 - **benchmark** executes the program. Use trusted, deterministic inputs that need no interactive input. Pass program arguments after `--`. Each process has a 60-second limit. The default is seven measured runs per variant, with one warm-up.
 

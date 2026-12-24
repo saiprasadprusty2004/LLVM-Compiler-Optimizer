@@ -11,7 +11,7 @@
 
 using namespace llvm;
 namespace opt {
-std::unique_ptr<TargetMachine> targetFor(const Module &m) {
+std::unique_ptr<TargetMachine> targetFor(const Module &m, bool native) {
   static const bool failed = InitializeNativeTarget();
   if (failed)
     throw std::runtime_error("Could not initialize native LLVM target");
@@ -24,7 +24,8 @@ std::unique_ptr<TargetMachine> targetFor(const Module &m) {
   if (!target)
     return nullptr;
   return std::unique_ptr<TargetMachine>(
-      target->createTargetMachine(triple, "generic", "", TargetOptions(), Reloc::PIC_));
+      target->createTargetMachine(triple, native ? sys::getHostCPUName() : StringRef("generic"),
+                                  "", TargetOptions(), Reloc::PIC_));
 }
 
 namespace {
@@ -64,10 +65,11 @@ void runLoopStage(Module &m, PassBuilder &builder, FunctionAnalysisManager &am, 
   if (prepareLoops) {
     // Rotation and induction-variable normalization expose counted loops.
     // MemorySSA LICM also exposes invariant base addresses to alias analysis.
+    // Newly tiled address expressions can need more than one combining iteration.
     append(builder, stages,
-           "simplifycfg,early-cse,instcombine,loop-simplify,lcssa,"
+           "simplifycfg,early-cse,instcombine<max-iterations=4>,loop-simplify,lcssa,"
            "loop(loop-rotate),loop-mssa(licm),loop(indvars),"
-           "simplifycfg,instcombine");
+           "simplifycfg,instcombine<max-iterations=4>");
   }
   if (change.pass == "vectorize") {
     // Let LLVM prove dependence safety, select a width and emit tail handling.
@@ -76,7 +78,7 @@ void runLoopStage(Module &m, PassBuilder &builder, FunctionAnalysisManager &am, 
     LoopUnrollOptions opts;
     opts.setOptLevel(2).setPartial(true).setRuntime(false).setFullUnrollMaxCount(32);
     stages.addPass(LoopUnrollPass(opts));
-    append(builder, stages, "instcombine,simplifycfg");
+    append(builder, stages, "instcombine<max-iterations=4>,simplifycfg");
   }
   auto &ctx = m.getContext();
   auto saved = ctx.getDiagnosticHandler();

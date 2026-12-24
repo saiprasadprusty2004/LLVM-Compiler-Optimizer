@@ -7,6 +7,7 @@
 #include <llvm/Support/Program.h>
 #include <llvm/Support/SourceMgr.h>
 #include <llvm/Support/raw_ostream.h>
+#include <llvm/TargetParser/Host.h>
 #include <optional>
 #include <stdexcept>
 
@@ -52,10 +53,18 @@ std::unique_ptr<Module> prepare(const Options &o, LLVMContext &ctx) {
   auto file = o.input;
   if (file.extension() != ".ll") {
     file = o.out / "frontend.ll";
-    execute(o.cxx ? tools::clangxx : tools::clang,
-            {"-S", "-emit-llvm", "-O2", "-Xclang", "-disable-llvm-passes",
-             "-fno-discard-value-names", o.input.string(), "-o", file.string()},
-            {});
+    std::vector<std::string> args{"-S",
+                                  "-emit-llvm",
+                                  "-O2",
+                                  "-Xclang",
+                                  "-disable-llvm-passes",
+                                  "-fno-discard-value-names",
+                                  o.input.string(),
+                                  "-o",
+                                  file.string()};
+    if (o.native)
+      args.push_back("-march=native");
+    execute(o.cxx ? tools::clangxx : tools::clang, args, {});
   }
   SMDiagnostic diag;
   auto module = parseIRFile(file.string(), diag, ctx);
@@ -69,6 +78,19 @@ std::unique_ptr<Module> prepare(const Options &o, LLVMContext &ctx) {
   module->setModuleIdentifier(o.input.filename().string());
   if (o.input.extension() != ".ll")
     promote(*module);
+  else if (o.native) {
+    Triple host(sys::getDefaultTargetTriple());
+    if (module->getTargetTriple().str().empty())
+      module->setTargetTriple(host);
+    if (module->getTargetTriple().getArch() != host.getArch())
+      throw std::runtime_error("--march=native requires host architecture IR");
+    // Retain explicit per-function feature constraints on imported IR.
+    for (auto &f : *module)
+      if (!f.isDeclaration()) {
+        f.addFnAttr("target-cpu", sys::getHostCPUName());
+        f.addFnAttr("tune-cpu", sys::getHostCPUName());
+      }
+  }
   return module;
 }
 
@@ -82,9 +104,11 @@ fs::path build(const Options &o, const fs::path &file) {
 #endif
   );
   // llc applies the same machine-code settings to every IR variant.
-  execute(tools::llc,
-          {"-O=2", "-filetype=obj", "-relocation-model=pic", file.string(), "-o", obj.string()},
-          {});
+  std::vector<std::string> args{"-O=2", "-filetype=obj", "-relocation-model=pic", file.string(),
+                                "-o",   obj.string()};
+  if (o.native)
+    args.push_back("-mcpu=native");
+  execute(tools::llc, args, {});
   execute(o.cxx ? tools::clangxx : tools::clang, {obj.string(), "-o", exe.string()}, {});
   return exe;
 }

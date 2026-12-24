@@ -68,6 +68,7 @@ std::string data(const Options &o, const Report &r) {
     js.attribute("input", json::fixUTF8(o.input.filename().string()));
     js.attribute("llvm", tools::version);
     js.attribute("cpu", sys::getHostCPUName());
+    js.attribute("march", o.native ? "native" : "default");
     js.attribute("target", r.target);
     js.attribute("error", json::fixUTF8(r.error));
     js.attribute("before", r.initialCount);
@@ -131,6 +132,7 @@ void writeReport(const Options &o, const Report &r) {
     << o.action << "</small><h1>" << html(o.input.filename().string()) << "</h1><p>LLVM "
     << tools::version << " &nbsp; &middot; &nbsp; " << html(r.target)
     << " &nbsp; &middot; &nbsp; " << html(llvm::sys::getHostCPUName().str())
+    << (o.native ? " (native target)" : " (host, default target settings)")
     << "</p></div></header><main>";
   if (!r.error.empty())
     s << "<div class=error>Run incomplete. " << html(r.error) << "</div>";
@@ -170,7 +172,7 @@ void writeReport(const Options &o, const Report &r) {
     s << "</table></div>";
     for (const auto &p : changes)
       if (!p.remarks.empty()) {
-        s << "<details open><summary>" << html(p.pass) << " · LLVM remarks</summary><ul>";
+        s << "<details open><summary>" << html(p.pass) << " · remarks</summary><ul>";
         for (const auto &msg : p.remarks)
           s << "<li style='overflow-wrap:anywhere'>" << html(msg) << "</li>";
         s << "</ul></details>";

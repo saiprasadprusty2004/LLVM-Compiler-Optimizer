@@ -1,0 +1,58 @@
+{
+  "diffusion": {
+    "cpu": "skylake",
+    "target": "x86_64-w64-windows-gnu",
+    "tile": {
+      "name": "tile",
+      "before": 214,
+      "after": 214,
+      "rewrites": 0,
+      "remarks": [
+        "No eligible matrix loop nest."
+      ]
+    },
+    "same_ir": true
+  },
+  "graph": {
+    "cpu": "skylake",
+    "target": "x86_64-w64-windows-gnu",
+    "tile": {
+      "name": "tile",
+      "before": 182,
+      "after": 182,
+      "rewrites": 0,
+      "remarks": [
+        "No eligible matrix loop nest."
+      ]
+    },
+    "same_ir": true
+  },
+  "knapsack": {
+    "cpu": "skylake",
+    "target": "x86_64-w64-windows-gnu",
+    "tile": {
+      "name": "tile",
+      "before": 240,
+      "after": 240,
+      "rewrites": 0,
+      "remarks": [
+        "No eligible matrix loop nest."
+      ]
+    },
+    "same_ir": true
+  },
+  "matrix": {
+    "cpu": "skylake",
+    "target": "x86_64-w64-windows-gnu",
+    "tile": {
+      "name": "tile",
+      "before": 162,
+      "after": 238,
+      "rewrites": 1,
+      "remarks": [
+        "Blocked independent matrix updates into 4 x 16 tiles."
+      ]
+    },
+    "same_ir": false
+  }
+}

@@ -24,8 +24,8 @@ def report(folder):
 
 
 def check(tmp):
-    assert "llvm-optimizer 1.2 / LLVM 23" in run(CLI, "--version").stdout
-    scalar = ["fold", "simplify", "sccp", "licm", "dce", "strength-reduction"]
+    assert "llvm-optimizer 1.3 / LLVM 23" in run(CLI, "--version").stdout
+    scalar = ["fold", "simplify", "sccp", "licm", "dce", "strength-reduction", "tile"]
     loops = ["vectorize", "unroll"]
     order = scalar + ["llvm-o2"] + loops
     # Test every pass on its own, including at least one negative case.
@@ -145,7 +145,8 @@ define i32 @main(i32 %argc, ptr %argv) {
     result = report(diff)
     pipeline = result["combined_passes"]
     assert [p["name"] for p in pipeline] == order
-    assert pipeline[6]["rewrites"] is None
+    assert pipeline[6]["rewrites"] == 0
+    assert pipeline[7]["rewrites"] is None
     assert pipeline[0]["before"] == result["before"]
     assert all(a["after"] == b["before"] for a, b in zip(pipeline, pipeline[1:]))
     assert pipeline[-1]["after"] == result["variants"][-1]["instructions"]
@@ -162,7 +163,68 @@ define i32 @main(i32 %argc, ptr %argv) {
         assert len(set(outputs)) == 1
 
 
+def check_tiling(tmp):
+    # Compare every cell of a rectangular product against an independent oracle.
+    expected = [i + 2*j + sum((i+k)*(k*j+1) for k in range(17))
+                for i in range(8) for j in range(32)]
+    kernel = "static const int expected[] = {" + ",".join(map(str, expected)) + "};\n" + """
+static float a[8][17], b[17][32], c[8][32];
+int main(void) {
+  for (unsigned i = 0; i < 8; ++i) {
+    for (unsigned k = 0; k < 17; ++k) a[i][k] = i + k;
+    for (unsigned j = 0; j < 32; ++j) c[i][j] = i + 2*j;
+  }
+  for (unsigned k = 0; k < 17; ++k)
+    for (unsigned j = 0; j < 32; ++j) b[k][j] = k * j + 1;
+  for (unsigned i = 0; i < 8; ++i)
+    for (unsigned k = 0; k < 17; ++k)
+      for (unsigned j = 0; j < 32; ++j)
+        c[i][j] = __builtin_fmaf(a[i][k], b[k][j], c[i][j]);
+  for (unsigned i = 0; i < 8; ++i)
+    for (unsigned j = 0; j < 32; ++j)
+      if (c[i][j] != expected[i*32+j]) return 1;
+  return 0;
+}
+"""
+    src = tmp / "rect.cpp"
+    src.write_text(kernel)
+    for name, flags in [("portable", []), ("host", ["--march=native"])]:
+        folder = tmp / name
+        run(CLI, "benchmark", src, *flags, "--runs", "1", "-o", folder)
+        info = report(folder)
+        assert info["march"] == ("native" if flags else "default")
+        assert info["combined_passes"][6]["rewrites"] == 1
+        assert all(v["exit_code"] == 0 for v in info["variants"])
+        if flags:
+            assert '"target-cpu"' in (folder / "prepared.ll").read_text()
+    run(CLI, "analyze", src, "--pass", "tile", "-o", tmp / "tile-only")
+    transformed = (tmp / "tile-only/optimized.ll").read_text()
+    assert "tile.reduce" in transformed and "phi <8 x float>" in transformed
+    run(CLI, "build", src, "--pipeline", "combined", "--no-tiling", "-march=native",
+        "-o", tmp / "untiled")
+    assert "tile" not in [p["name"] for p in report(tmp / "untiled")["passes"]]
+    run(tmp / "untiled" / EXE)
+    run(CLI, "analyze", src, "--pass", "tile", "--no-tiling", ok=False)
+    for label, change in [
+        ("alias", kernel.replace("__builtin_fmaf(a[i][k]", "__builtin_fmaf(c[i][k]")),
+        ("tail", kernel.replace("j < 32", "j < 31")),
+        ("volatile", kernel.replace("static float a", "static volatile float a")),
+        ("guard", kernel.replace("c[i][j] = __builtin", "if (k != j) c[i][j] = __builtin")),
+    ]:
+        src.write_text(change)
+        run(CLI, "analyze", src, "--pass", "tile", "-o", tmp / label)
+        assert report(tmp / label)["passes"][0]["rewrites"] == 0
+    matrix = ROOT / "benchmarks/suite/matrix.cpp"
+    run(CLI, "benchmark", matrix, "--march=native", "--runs", "1", "-o", tmp / "matrix",
+        "--", "3", "7")
+    assert report(tmp / "matrix")["combined_passes"][6]["rewrites"] == 1
+    run(CLI, "analyze", tmp / "matrix/prepared.ll", "--march=native", "--pass", "tile",
+        "-o", tmp / "native-ir")
+    assert report(tmp / "native-ir")["passes"][0]["rewrites"] == 1
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="LLVM optimizer tests ") as d:
         check(Path(d))
+        check_tiling(Path(d))
     print("Pass fixtures, CLI, negative cases, executables and four-way comparison passed.")

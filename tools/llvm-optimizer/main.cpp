@@ -17,10 +17,12 @@ Usage: llvm-optimizer <analyze|build|benchmark> FILE [options] [-- args...]
 
   -o DIR          New output directory (default out/<stem>-<action>)
   --pass NAME     analyze one pass: fold, simplify, sccp, licm, dce,
-                  strength-reduction, vectorize, unroll
-  --pipeline five Use the original five passes instead of the default eight
+                  strength-reduction, tile, vectorize, unroll
+  --march=native  Target this CPU for all variants (also accepts -march=native)
+  --no-tiling     Skip matrix tiling for a matched comparison
+  --pipeline five Use the original five passes
   --pipeline combined
-                  Analyze or build with six scalar passes, LLVM -O2, then loops
+                  Analyze or build with scalar passes, tiling, LLVM -O2, then loops
   --cxx           Link .ll with the C++ runtime
   --runs N        Measured runs per variant, 1 to 100 (default 7)
   -- args...      Arguments to the benchmark program
@@ -43,6 +45,14 @@ Options parse(int argc, char **argv) {
     throw std::runtime_error("File not found: " + o.input.string());
   for (int i = 3; i < argc; ++i) {
     std::string a = argv[i];
+    if (a == "--march=native" || a == "-march=native") {
+      o.native = true;
+      continue;
+    }
+    if (a == "--no-tiling") {
+      o.tiling = false;
+      continue;
+    }
     if (a == "--" && o.action == "benchmark") {
       o.args.assign(argv + i + 1, argv + argc);
       break;
@@ -70,6 +80,8 @@ Options parse(int argc, char **argv) {
     } else
       throw std::runtime_error("Unknown option for " + o.action + ": " + a);
   }
+  if (o.pass == "tile" && !o.tiling)
+    throw std::runtime_error("--pass tile conflicts with --no-tiling");
   if (o.out.empty()) {
     auto base = fs::absolute("out") / (o.input.stem().string() + "-" + o.action);
     o.out = base;
@@ -107,9 +119,9 @@ int main(int argc, char **argv) try {
       benchmark(o, *m, r);
     else {
       if (o.pass == "combined")
-        combined(*m, "all", r.changes);
+        combined(*m, "all", r.changes, o);
       else
-        custom(*m, o.pass, r.changes);
+        custom(*m, o.pass, r.changes, o);
       r.after = ir(*m);
       r.finalCount = instructions(*m);
       save(o.out / "optimized.ll", r.after);

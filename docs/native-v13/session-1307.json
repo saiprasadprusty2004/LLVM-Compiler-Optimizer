@@ -1,0 +1,1527 @@
+{
+  "dataset": 7,
+  "seed": 1307,
+  "blocks": 5,
+  "logical_cpu": 4,
+  "control": true,
+  "version": "llvm-optimizer 1.3 / LLVM 23.1.8",
+  "clang": "clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)",
+  "cases": {
+    "diffusion": {
+      "args": [
+        512,
+        7
+      ],
+      "checks": {
+        "1 1": "total=8444813912 weighted=1102744965335776 center=51710",
+        "3 15": "total=8429486239 weighted=1100706868365805 center=52907",
+        "512 7": "total=7800602700 weighted=1019073193687729 center=40830"
+      },
+      "hashes": {
+        "clang": "f2499441375f38c52f6ce5d4fcd81e8697d3808ba47d5bc35524441fa201648a",
+        "combined": "60c47331b1b4bd82f7288ed334adb3dacc7008df0cda769f5186d25ec0c9aa1c",
+        "untiled": "e3447a10c2a939fd0eb85b705b84aeda1e8051a4bd2dc5f95ec60baf83c0867c",
+        "duplicate": "f2499441375f38c52f6ce5d4fcd81e8697d3808ba47d5bc35524441fa201648a"
+      },
+      "rounds": [
+        {
+          "duplicate": {
+            "ms": 69.1025,
+            "cycles": 150817594
+          },
+          "combined": {
+            "ms": 64.4732,
+            "cycles": 144308823
+          },
+          "untiled": {
+            "ms": 65.5338,
+            "cycles": 142724594
+          },
+          "clang": {
+            "ms": 82.0433,
+            "cycles": 188422328
+          }
+        },
+        {
+          "clang": {
+            "ms": 70.6372,
+            "cycles": 150288827
+          },
+          "duplicate": {
+            "ms": 77.6512,
+            "cycles": 177081551
+          },
+          "combined": {
+            "ms": 66.5748,
+            "cycles": 146892013
+          },
+          "untiled": {
+            "ms": 77.226,
+            "cycles": 157600599
+          }
+        },
+        {
+          "combined": {
+            "ms": 65.4411,
+            "cycles": 145259567
+          },
+          "untiled": {
+            "ms": 69.2637,
+            "cycles": 156555502
+          },
+          "clang": {
+            "ms": 63.5414,
+            "cycles": 140432228
+          },
+          "duplicate": {
+            "ms": 62.6817,
+            "cycles": 139411756
+          }
+        },
+        {
+          "untiled": {
+            "ms": 62.9273,
+            "cycles": 140601486
+          },
+          "clang": {
+            "ms": 61.8132,
+            "cycles": 138057699
+          },
+          "duplicate": {
+            "ms": 60.719,
+            "cycles": 134820802
+          },
+          "combined": {
+            "ms": 62.5202,
+            "cycles": 140158509
+          }
+        },
+        {
+          "combined": {
+            "ms": 63.6347,
+            "cycles": 143601463
+          },
+          "untiled": {
+            "ms": 64.9307,
+            "cycles": 145373095
+          },
+          "clang": {
+            "ms": 64.7225,
+            "cycles": 142972648
+          },
+          "duplicate": {
+            "ms": 65.1761,
+            "cycles": 143297162
+          }
+        },
+        {
+          "untiled": {
+            "ms": 64.869,
+            "cycles": 143802603
+          },
+          "clang": {
+            "ms": 64.8978,
+            "cycles": 142974203
+          },
+          "duplicate": {
+            "ms": 64.6614,
+            "cycles": 143559480
+          },
+          "combined": {
+            "ms": 67.5938,
+            "cycles": 150099356
+          }
+        },
+        {
+          "clang": {
+            "ms": 63.4799,
+            "cycles": 140090863
+          },
+          "duplicate": {
+            "ms": 64.0758,
+            "cycles": 142394889
+          },
+          "combined": {
+            "ms": 65.2912,
+            "cycles": 145672211
+          },
+          "untiled": {
+            "ms": 63.1002,
+            "cycles": 141429105
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 72.0776,
+            "cycles": 162688172
+          },
+          "combined": {
+            "ms": 70.2386,
+            "cycles": 157397647
+          },
+          "untiled": {
+            "ms": 68.9256,
+            "cycles": 154305910
+          },
+          "clang": {
+            "ms": 67.7401,
+            "cycles": 143813749
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 87.5308,
+            "cycles": 189536367
+          },
+          "untiled": {
+            "ms": 95.5021,
+            "cycles": 206625951
+          },
+          "clang": {
+            "ms": 80.3311,
+            "cycles": 177125870
+          },
+          "combined": {
+            "ms": 85.8326,
+            "cycles": 190626052
+          }
+        },
+        {
+          "clang": {
+            "ms": 75.872,
+            "cycles": 164775516
+          },
+          "combined": {
+            "ms": 70.5398,
+            "cycles": 156985518
+          },
+          "duplicate": {
+            "ms": 74.1877,
+            "cycles": 161229918
+          },
+          "untiled": {
+            "ms": 93.4967,
+            "cycles": 204445558
+          }
+        },
+        {
+          "untiled": {
+            "ms": 71.3056,
+            "cycles": 159301211
+          },
+          "clang": {
+            "ms": 76.659,
+            "cycles": 166866480
+          },
+          "combined": {
+            "ms": 118.4756,
+            "cycles": 234736453
+          },
+          "duplicate": {
+            "ms": 86.5676,
+            "cycles": 187782622
+          }
+        },
+        {
+          "combined": {
+            "ms": 77.8711,
+            "cycles": 171763026
+          },
+          "duplicate": {
+            "ms": 71.2374,
+            "cycles": 157766223
+          },
+          "untiled": {
+            "ms": 83.3693,
+            "cycles": 184924676
+          },
+          "clang": {
+            "ms": 73.7569,
+            "cycles": 157688212
+          }
+        },
+        {
+          "untiled": {
+            "ms": 83.2828,
+            "cycles": 182531232
+          },
+          "duplicate": {
+            "ms": 83.1774,
+            "cycles": 180120152
+          },
+          "clang": {
+            "ms": 75.0023,
+            "cycles": 168471708
+          },
+          "combined": {
+            "ms": 117.2409,
+            "cycles": 244148257
+          }
+        },
+        {
+          "clang": {
+            "ms": 76.5299,
+            "cycles": 160601357
+          },
+          "combined": {
+            "ms": 93.8561,
+            "cycles": 213802675
+          },
+          "untiled": {
+            "ms": 81.1282,
+            "cycles": 173988520
+          },
+          "duplicate": {
+            "ms": 90.6767,
+            "cycles": 205837715
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 101.4852,
+            "cycles": 224204890
+          },
+          "clang": {
+            "ms": 94.7122,
+            "cycles": 186026538
+          },
+          "combined": {
+            "ms": 108.3488,
+            "cycles": 223914588
+          },
+          "untiled": {
+            "ms": 95.2187,
+            "cycles": 216334534
+          }
+        },
+        {
+          "combined": {
+            "ms": 98.9056,
+            "cycles": 219391025
+          },
+          "untiled": {
+            "ms": 75.9648,
+            "cycles": 165415737
+          },
+          "duplicate": {
+            "ms": 76.1369,
+            "cycles": 166442173
+          },
+          "clang": {
+            "ms": 68.3022,
+            "cycles": 149875140
+          }
+        },
+        {
+          "untiled": {
+            "ms": 92.3335,
+            "cycles": 201894505
+          },
+          "clang": {
+            "ms": 85.4763,
+            "cycles": 192268081
+          },
+          "duplicate": {
+            "ms": 86.244,
+            "cycles": 194228932
+          },
+          "combined": {
+            "ms": 74.216,
+            "cycles": 159670828
+          }
+        },
+        {
+          "clang": {
+            "ms": 69.0798,
+            "cycles": 153457280
+          },
+          "duplicate": {
+            "ms": 95.9877,
+            "cycles": 213086768
+          },
+          "combined": {
+            "ms": 99.945,
+            "cycles": 221521135
+          },
+          "untiled": {
+            "ms": 95.6421,
+            "cycles": 201113794
+          }
+        },
+        {
+          "combined": {
+            "ms": 88.2468,
+            "cycles": 194191866
+          },
+          "untiled": {
+            "ms": 81.1427,
+            "cycles": 180934819
+          },
+          "clang": {
+            "ms": 79.049,
+            "cycles": 170200054
+          },
+          "duplicate": {
+            "ms": 82.7142,
+            "cycles": 183837346
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 74.2148,
+            "cycles": 155948200
+          },
+          "combined": {
+            "ms": 73.7485,
+            "cycles": 160462168
+          },
+          "untiled": {
+            "ms": 74.4763,
+            "cycles": 165887222
+          },
+          "clang": {
+            "ms": 90.7701,
+            "cycles": 203649032
+          }
+        }
+      ]
+    },
+    "graph": {
+      "args": [
+        32,
+        7
+      ],
+      "checks": {
+        "1 1": "searches=1 weighted=53486865114",
+        "3 15": "searches=3 weighted=160445500644",
+        "32 7": "searches=32 weighted=1711131125703"
+      },
+      "hashes": {
+        "clang": "f9810e0175e2327ee3111a47278e0c212add2b6289c4451fe11c72333020d93d",
+        "combined": "ba5d4c4317c608d8fb92a3eb256257a206668a87f174767728db12c3adae441e",
+        "untiled": "e2c24800d9307cb1a75b387167614050d66950bc9ea7421252ddda2fd239cd8d",
+        "duplicate": "f9810e0175e2327ee3111a47278e0c212add2b6289c4451fe11c72333020d93d"
+      },
+      "rounds": [
+        {
+          "duplicate": {
+            "ms": 143.7771,
+            "cycles": 345281876
+          },
+          "clang": {
+            "ms": 119.0175,
+            "cycles": 280098515
+          },
+          "untiled": {
+            "ms": 120.8335,
+            "cycles": 289545841
+          },
+          "combined": {
+            "ms": 114.598,
+            "cycles": 270987640
+          }
+        },
+        {
+          "clang": {
+            "ms": 109.0652,
+            "cycles": 259917986
+          },
+          "untiled": {
+            "ms": 106.0068,
+            "cycles": 253312019
+          },
+          "combined": {
+            "ms": 104.9443,
+            "cycles": 249396796
+          },
+          "duplicate": {
+            "ms": 104.0715,
+            "cycles": 247709402
+          }
+        },
+        {
+          "combined": {
+            "ms": 105.2011,
+            "cycles": 250600525
+          },
+          "duplicate": {
+            "ms": 104.9065,
+            "cycles": 249455636
+          },
+          "clang": {
+            "ms": 112.1831,
+            "cycles": 267772003
+          },
+          "untiled": {
+            "ms": 132.136,
+            "cycles": 319104484
+          }
+        },
+        {
+          "untiled": {
+            "ms": 109.9621,
+            "cycles": 262511534
+          },
+          "combined": {
+            "ms": 112.3159,
+            "cycles": 268411716
+          },
+          "duplicate": {
+            "ms": 127.0423,
+            "cycles": 305756462
+          },
+          "clang": {
+            "ms": 107.5962,
+            "cycles": 252425545
+          }
+        },
+        {
+          "untiled": {
+            "ms": 104.2555,
+            "cycles": 246440363
+          },
+          "combined": {
+            "ms": 100.0332,
+            "cycles": 237422529
+          },
+          "duplicate": {
+            "ms": 98.0743,
+            "cycles": 233221423
+          },
+          "clang": {
+            "ms": 100.4635,
+            "cycles": 238620813
+          }
+        },
+        {
+          "combined": {
+            "ms": 132.2192,
+            "cycles": 297847762
+          },
+          "duplicate": {
+            "ms": 120.9474,
+            "cycles": 289937236
+          },
+          "clang": {
+            "ms": 107.7911,
+            "cycles": 253931499
+          },
+          "untiled": {
+            "ms": 100.0822,
+            "cycles": 237652190
+          }
+        },
+        {
+          "clang": {
+            "ms": 101.7392,
+            "cycles": 241685855
+          },
+          "untiled": {
+            "ms": 101.0179,
+            "cycles": 234758480
+          },
+          "combined": {
+            "ms": 105.4725,
+            "cycles": 250764335
+          },
+          "duplicate": {
+            "ms": 103.1023,
+            "cycles": 244958511
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 103.1596,
+            "cycles": 244601076
+          },
+          "clang": {
+            "ms": 102.1022,
+            "cycles": 242155530
+          },
+          "untiled": {
+            "ms": 108.9188,
+            "cycles": 259195852
+          },
+          "combined": {
+            "ms": 105.7021,
+            "cycles": 251638621
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 221.3324,
+            "cycles": 527612749
+          },
+          "combined": {
+            "ms": 152.2763,
+            "cycles": 357273250
+          },
+          "untiled": {
+            "ms": 167.7166,
+            "cycles": 403751691
+          },
+          "clang": {
+            "ms": 143.8173,
+            "cycles": 346890992
+          }
+        },
+        {
+          "untiled": {
+            "ms": 137.3265,
+            "cycles": 328502563
+          },
+          "clang": {
+            "ms": 165.0952,
+            "cycles": 392437868
+          },
+          "duplicate": {
+            "ms": 137.5518,
+            "cycles": 322111732
+          },
+          "combined": {
+            "ms": 166.2271,
+            "cycles": 394777156
+          }
+        },
+        {
+          "clang": {
+            "ms": 144.1168,
+            "cycles": 346145011
+          },
+          "duplicate": {
+            "ms": 160.4646,
+            "cycles": 387425733
+          },
+          "combined": {
+            "ms": 153.3022,
+            "cycles": 368434139
+          },
+          "untiled": {
+            "ms": 144.922,
+            "cycles": 347610529
+          }
+        },
+        {
+          "combined": {
+            "ms": 159.7168,
+            "cycles": 377746666
+          },
+          "untiled": {
+            "ms": 153.6897,
+            "cycles": 368859485
+          },
+          "clang": {
+            "ms": 168.8188,
+            "cycles": 410525370
+          },
+          "duplicate": {
+            "ms": 182.4422,
+            "cycles": 442702194
+          }
+        },
+        {
+          "untiled": {
+            "ms": 142.9742,
+            "cycles": 343983542
+          },
+          "combined": {
+            "ms": 157.4306,
+            "cycles": 372795437
+          },
+          "clang": {
+            "ms": 150.8934,
+            "cycles": 363465010
+          },
+          "duplicate": {
+            "ms": 138.8903,
+            "cycles": 332079002
+          }
+        },
+        {
+          "combined": {
+            "ms": 159.5264,
+            "cycles": 385731328
+          },
+          "clang": {
+            "ms": 188.1447,
+            "cycles": 455937465
+          },
+          "duplicate": {
+            "ms": 160.6761,
+            "cycles": 385642948
+          },
+          "untiled": {
+            "ms": 137.9964,
+            "cycles": 330525361
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 180.1471,
+            "cycles": 439196252
+          },
+          "untiled": {
+            "ms": 172.2033,
+            "cycles": 356812906
+          },
+          "combined": {
+            "ms": 128.3644,
+            "cycles": 306274356
+          },
+          "clang": {
+            "ms": 127.3801,
+            "cycles": 302449074
+          }
+        },
+        {
+          "clang": {
+            "ms": 127.4656,
+            "cycles": 304642169
+          },
+          "duplicate": {
+            "ms": 155.8447,
+            "cycles": 370473520
+          },
+          "untiled": {
+            "ms": 147.5396,
+            "cycles": 350633837
+          },
+          "combined": {
+            "ms": 146.7414,
+            "cycles": 344519826
+          }
+        },
+        {
+          "untiled": {
+            "ms": 216.1605,
+            "cycles": 490182454
+          },
+          "duplicate": {
+            "ms": 205.4854,
+            "cycles": 457250834
+          },
+          "combined": {
+            "ms": 213.3974,
+            "cycles": 512749428
+          },
+          "clang": {
+            "ms": 232.7284,
+            "cycles": 513319422
+          }
+        },
+        {
+          "combined": {
+            "ms": 233.2298,
+            "cycles": 482538649
+          },
+          "clang": {
+            "ms": 205.6718,
+            "cycles": 485302235
+          },
+          "untiled": {
+            "ms": 236.1772,
+            "cycles": 521104751
+          },
+          "duplicate": {
+            "ms": 189.197,
+            "cycles": 462149709
+          }
+        },
+        {
+          "clang": {
+            "ms": 203.6595,
+            "cycles": 481319634
+          },
+          "untiled": {
+            "ms": 185.0676,
+            "cycles": 448481064
+          },
+          "duplicate": {
+            "ms": 204.9712,
+            "cycles": 478101913
+          },
+          "combined": {
+            "ms": 172.4258,
+            "cycles": 409472240
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 179.3505,
+            "cycles": 434475191
+          },
+          "combined": {
+            "ms": 180.0711,
+            "cycles": 425110290
+          },
+          "clang": {
+            "ms": 171.1634,
+            "cycles": 407084484
+          },
+          "untiled": {
+            "ms": 144.9062,
+            "cycles": 345289655
+          }
+        }
+      ]
+    },
+    "knapsack": {
+      "args": [
+        6144,
+        7
+      ],
+      "checks": {
+        "1 1": "best=1513 weighted=3249147483010",
+        "3 15": "best=6963 weighted=14952357838734",
+        "6144 7": "best=2118407 weighted=3621662300079583"
+      },
+      "hashes": {
+        "clang": "5097f1bc20878bcc2d055da0b0acc56fcdf589d05daf9387e6da62507a6a4da9",
+        "combined": "cd4bb909f00df9bbe8467cb447dd68ecf164a1d65d23b8a456acc67e69b58cde",
+        "untiled": "79d512cd85b68d376563fd90cfe3304ccddda79ee7335c061a28cc8acf606c77",
+        "duplicate": "5097f1bc20878bcc2d055da0b0acc56fcdf589d05daf9387e6da62507a6a4da9"
+      },
+      "rounds": [
+        {
+          "duplicate": {
+            "ms": 87.4495,
+            "cycles": 202746756
+          },
+          "combined": {
+            "ms": 91.1356,
+            "cycles": 206962388
+          },
+          "clang": {
+            "ms": 92.4804,
+            "cycles": 214105679
+          },
+          "untiled": {
+            "ms": 87.4897,
+            "cycles": 201684557
+          }
+        },
+        {
+          "combined": {
+            "ms": 88.2537,
+            "cycles": 203352512
+          },
+          "clang": {
+            "ms": 88.6526,
+            "cycles": 204938556
+          },
+          "untiled": {
+            "ms": 92.7057,
+            "cycles": 204265151
+          },
+          "duplicate": {
+            "ms": 89.8426,
+            "cycles": 209727789
+          }
+        },
+        {
+          "clang": {
+            "ms": 88.6787,
+            "cycles": 205450997
+          },
+          "untiled": {
+            "ms": 87.678,
+            "cycles": 203059093
+          },
+          "duplicate": {
+            "ms": 85.3964,
+            "cycles": 196901027
+          },
+          "combined": {
+            "ms": 85.044,
+            "cycles": 197864727
+          }
+        },
+        {
+          "untiled": {
+            "ms": 87.0358,
+            "cycles": 199155285
+          },
+          "duplicate": {
+            "ms": 85.359,
+            "cycles": 193575743
+          },
+          "combined": {
+            "ms": 80.4129,
+            "cycles": 186160031
+          },
+          "clang": {
+            "ms": 86.0498,
+            "cycles": 198652694
+          }
+        },
+        {
+          "combined": {
+            "ms": 85.4401,
+            "cycles": 198467108
+          },
+          "duplicate": {
+            "ms": 86.5094,
+            "cycles": 200634016
+          },
+          "clang": {
+            "ms": 85.5209,
+            "cycles": 199816761
+          },
+          "untiled": {
+            "ms": 84.7477,
+            "cycles": 197459861
+          }
+        },
+        {
+          "clang": {
+            "ms": 82.6631,
+            "cycles": 192542316
+          },
+          "untiled": {
+            "ms": 84.5331,
+            "cycles": 196493041
+          },
+          "combined": {
+            "ms": 84.6548,
+            "cycles": 197721910
+          },
+          "duplicate": {
+            "ms": 85.3727,
+            "cycles": 197936786
+          }
+        },
+        {
+          "untiled": {
+            "ms": 84.4572,
+            "cycles": 196104762
+          },
+          "combined": {
+            "ms": 85.0908,
+            "cycles": 196746534
+          },
+          "duplicate": {
+            "ms": 83.9521,
+            "cycles": 195514307
+          },
+          "clang": {
+            "ms": 82.5109,
+            "cycles": 191725838
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 84.3319,
+            "cycles": 197299928
+          },
+          "clang": {
+            "ms": 85.3125,
+            "cycles": 198723458
+          },
+          "untiled": {
+            "ms": 88.7923,
+            "cycles": 198330507
+          },
+          "combined": {
+            "ms": 86.872,
+            "cycles": 201448944
+          }
+        },
+        {
+          "untiled": {
+            "ms": 99.4891,
+            "cycles": 220523730
+          },
+          "combined": {
+            "ms": 89.2522,
+            "cycles": 204980546
+          },
+          "duplicate": {
+            "ms": 95.6065,
+            "cycles": 221523466
+          },
+          "clang": {
+            "ms": 91.036,
+            "cycles": 210320060
+          }
+        },
+        {
+          "clang": {
+            "ms": 92.6056,
+            "cycles": 215218422
+          },
+          "untiled": {
+            "ms": 96.114,
+            "cycles": 214443154
+          },
+          "combined": {
+            "ms": 91.8993,
+            "cycles": 209624103
+          },
+          "duplicate": {
+            "ms": 102.1537,
+            "cycles": 228156130
+          }
+        },
+        {
+          "combined": {
+            "ms": 91.4277,
+            "cycles": 208815401
+          },
+          "duplicate": {
+            "ms": 103.5281,
+            "cycles": 238302518
+          },
+          "clang": {
+            "ms": 99.9281,
+            "cycles": 230960162
+          },
+          "untiled": {
+            "ms": 97.1681,
+            "cycles": 215935369
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 99.0466,
+            "cycles": 223870007
+          },
+          "clang": {
+            "ms": 112.3646,
+            "cycles": 261139081
+          },
+          "untiled": {
+            "ms": 117.6877,
+            "cycles": 264171202
+          },
+          "combined": {
+            "ms": 113.7231,
+            "cycles": 263455288
+          }
+        },
+        {
+          "clang": {
+            "ms": 102.4755,
+            "cycles": 233731523
+          },
+          "combined": {
+            "ms": 115.0884,
+            "cycles": 267963033
+          },
+          "duplicate": {
+            "ms": 104.9116,
+            "cycles": 228473397
+          },
+          "untiled": {
+            "ms": 107.8864,
+            "cycles": 248430242
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 97.076,
+            "cycles": 221055085
+          },
+          "untiled": {
+            "ms": 97.2955,
+            "cycles": 223144500
+          },
+          "clang": {
+            "ms": 100.7561,
+            "cycles": 225801823
+          },
+          "combined": {
+            "ms": 97.1211,
+            "cycles": 224457352
+          }
+        },
+        {
+          "combined": {
+            "ms": 104.903,
+            "cycles": 229384226
+          },
+          "duplicate": {
+            "ms": 217.1662,
+            "cycles": 264937908
+          },
+          "untiled": {
+            "ms": 108.4285,
+            "cycles": 242748839
+          },
+          "clang": {
+            "ms": 103.575,
+            "cycles": 240633766
+          }
+        },
+        {
+          "untiled": {
+            "ms": 110.3443,
+            "cycles": 233147547
+          },
+          "clang": {
+            "ms": 110.9553,
+            "cycles": 250062419
+          },
+          "combined": {
+            "ms": 98.5156,
+            "cycles": 227390716
+          },
+          "duplicate": {
+            "ms": 101.6397,
+            "cycles": 235966606
+          }
+        },
+        {
+          "untiled": {
+            "ms": 90.3656,
+            "cycles": 207804264
+          },
+          "duplicate": {
+            "ms": 101.2517,
+            "cycles": 235218032
+          },
+          "combined": {
+            "ms": 99.3467,
+            "cycles": 230860109
+          },
+          "clang": {
+            "ms": 93.6107,
+            "cycles": 214372140
+          }
+        },
+        {
+          "combined": {
+            "ms": 94.4023,
+            "cycles": 217089071
+          },
+          "clang": {
+            "ms": 98.7284,
+            "cycles": 229202008
+          },
+          "untiled": {
+            "ms": 94.741,
+            "cycles": 217751846
+          },
+          "duplicate": {
+            "ms": 96.6419,
+            "cycles": 217758588
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 125.115,
+            "cycles": 263844865
+          },
+          "combined": {
+            "ms": 108.5828,
+            "cycles": 252201081
+          },
+          "clang": {
+            "ms": 127.9079,
+            "cycles": 260518031
+          },
+          "untiled": {
+            "ms": 110.4921,
+            "cycles": 251115553
+          }
+        },
+        {
+          "clang": {
+            "ms": 133.0645,
+            "cycles": 261820001
+          },
+          "untiled": {
+            "ms": 124.1186,
+            "cycles": 269943316
+          },
+          "duplicate": {
+            "ms": 116.6034,
+            "cycles": 260632853
+          },
+          "combined": {
+            "ms": 104.3414,
+            "cycles": 231085870
+          }
+        }
+      ]
+    },
+    "matrix": {
+      "args": [
+        24,
+        7
+      ],
+      "checks": {
+        "1 1": "sum=1841276772 weighted=94520824391679",
+        "3 15": "sum=5499124798 weighted=281398310175061",
+        "24 7": "sum=44106161395 weighted=2255962220634709"
+      },
+      "hashes": {
+        "clang": "e5a72e3f793cf071c6dd8c7ab0b642d72c7d1864070f79a4f6b16b80c745cf86",
+        "combined": "a6978f1a048175dc765bb3c2d404969c6e067ab3859cff8ebf7c3d8c06d28bb6",
+        "untiled": "a2fbfac6e093f180e49523b3c2744e14ef42dbe8da2f1878cdf9f439581ce1cc",
+        "duplicate": "e5a72e3f793cf071c6dd8c7ab0b642d72c7d1864070f79a4f6b16b80c745cf86"
+      },
+      "rounds": [
+        {
+          "combined": {
+            "ms": 53.4085,
+            "cycles": 115517666
+          },
+          "duplicate": {
+            "ms": 85.8163,
+            "cycles": 196175000
+          },
+          "untiled": {
+            "ms": 82.077,
+            "cycles": 188363747
+          },
+          "clang": {
+            "ms": 85.2954,
+            "cycles": 188251520
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 80.1074,
+            "cycles": 185054027
+          },
+          "untiled": {
+            "ms": 86.102,
+            "cycles": 198405673
+          },
+          "clang": {
+            "ms": 90.7677,
+            "cycles": 186045985
+          },
+          "combined": {
+            "ms": 51.6841,
+            "cycles": 111530387
+          }
+        },
+        {
+          "untiled": {
+            "ms": 82.3508,
+            "cycles": 190316823
+          },
+          "clang": {
+            "ms": 82.5396,
+            "cycles": 184185962
+          },
+          "combined": {
+            "ms": 53.5386,
+            "cycles": 116701946
+          },
+          "duplicate": {
+            "ms": 82.0892,
+            "cycles": 189576811
+          }
+        },
+        {
+          "clang": {
+            "ms": 111.066,
+            "cycles": 263576598
+          },
+          "combined": {
+            "ms": 52.9254,
+            "cycles": 114903359
+          },
+          "duplicate": {
+            "ms": 80.7924,
+            "cycles": 186833956
+          },
+          "untiled": {
+            "ms": 82.2299,
+            "cycles": 190761093
+          }
+        },
+        {
+          "untiled": {
+            "ms": 82.3403,
+            "cycles": 190151709
+          },
+          "combined": {
+            "ms": 59.1592,
+            "cycles": 127490106
+          },
+          "clang": {
+            "ms": 83.0547,
+            "cycles": 191654553
+          },
+          "duplicate": {
+            "ms": 91.3746,
+            "cycles": 212861522
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 91.5028,
+            "cycles": 209912338
+          },
+          "untiled": {
+            "ms": 90.1108,
+            "cycles": 208678807
+          },
+          "combined": {
+            "ms": 61.4097,
+            "cycles": 131759391
+          },
+          "clang": {
+            "ms": 92.1398,
+            "cycles": 213212473
+          }
+        },
+        {
+          "clang": {
+            "ms": 90.2323,
+            "cycles": 205560378
+          },
+          "duplicate": {
+            "ms": 82.7516,
+            "cycles": 190136678
+          },
+          "untiled": {
+            "ms": 87.5951,
+            "cycles": 201162788
+          },
+          "combined": {
+            "ms": 54.8837,
+            "cycles": 117975921
+          }
+        },
+        {
+          "combined": {
+            "ms": 53.5627,
+            "cycles": 115432650
+          },
+          "clang": {
+            "ms": 84.8413,
+            "cycles": 196628864
+          },
+          "duplicate": {
+            "ms": 84.046,
+            "cycles": 193136401
+          },
+          "untiled": {
+            "ms": 90.4128,
+            "cycles": 205735847
+          }
+        },
+        {
+          "combined": {
+            "ms": 55.8608,
+            "cycles": 119740555
+          },
+          "untiled": {
+            "ms": 99.1398,
+            "cycles": 229256697
+          },
+          "duplicate": {
+            "ms": 89.6323,
+            "cycles": 206559331
+          },
+          "clang": {
+            "ms": 85.0368,
+            "cycles": 195652713
+          }
+        },
+        {
+          "untiled": {
+            "ms": 83.0473,
+            "cycles": 191510175
+          },
+          "duplicate": {
+            "ms": 105.1533,
+            "cycles": 238142331
+          },
+          "clang": {
+            "ms": 111.3868,
+            "cycles": 248444747
+          },
+          "combined": {
+            "ms": 77.1548,
+            "cycles": 170360504
+          }
+        },
+        {
+          "clang": {
+            "ms": 115.9534,
+            "cycles": 266410170
+          },
+          "combined": {
+            "ms": 78.1285,
+            "cycles": 174349065
+          },
+          "untiled": {
+            "ms": 101.2616,
+            "cycles": 231428274
+          },
+          "duplicate": {
+            "ms": 104.2862,
+            "cycles": 235032711
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 101.3989,
+            "cycles": 233907007
+          },
+          "clang": {
+            "ms": 103.2551,
+            "cycles": 237623676
+          },
+          "combined": {
+            "ms": 64.8124,
+            "cycles": 138175631
+          },
+          "untiled": {
+            "ms": 105.6596,
+            "cycles": 238743418
+          }
+        },
+        {
+          "untiled": {
+            "ms": 99.4617,
+            "cycles": 224185451
+          },
+          "duplicate": {
+            "ms": 110.9442,
+            "cycles": 254788162
+          },
+          "clang": {
+            "ms": 102.5011,
+            "cycles": 234307728
+          },
+          "combined": {
+            "ms": 58.825,
+            "cycles": 124619215
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 87.8802,
+            "cycles": 201831520
+          },
+          "clang": {
+            "ms": 91.4233,
+            "cycles": 208988817
+          },
+          "combined": {
+            "ms": 58.1011,
+            "cycles": 122554424
+          },
+          "untiled": {
+            "ms": 89.9294,
+            "cycles": 207475341
+          }
+        },
+        {
+          "combined": {
+            "ms": 55.1469,
+            "cycles": 118247558
+          },
+          "untiled": {
+            "ms": 106.4405,
+            "cycles": 248503079
+          },
+          "duplicate": {
+            "ms": 110.8595,
+            "cycles": 260112124
+          },
+          "clang": {
+            "ms": 105.2968,
+            "cycles": 235293464
+          }
+        },
+        {
+          "clang": {
+            "ms": 89.8308,
+            "cycles": 207206289
+          },
+          "combined": {
+            "ms": 60.4459,
+            "cycles": 128063719
+          },
+          "untiled": {
+            "ms": 98.7901,
+            "cycles": 228964062
+          },
+          "duplicate": {
+            "ms": 99.9454,
+            "cycles": 231957567
+          }
+        },
+        {
+          "untiled": {
+            "ms": 105.8959,
+            "cycles": 246061410
+          },
+          "clang": {
+            "ms": 98.691,
+            "cycles": 222603028
+          },
+          "combined": {
+            "ms": 65.4173,
+            "cycles": 143012566
+          },
+          "duplicate": {
+            "ms": 109.5492,
+            "cycles": 241732514
+          }
+        },
+        {
+          "combined": {
+            "ms": 64.7855,
+            "cycles": 135019352
+          },
+          "duplicate": {
+            "ms": 108.2383,
+            "cycles": 238293446
+          },
+          "untiled": {
+            "ms": 109.3896,
+            "cycles": 253340270
+          },
+          "clang": {
+            "ms": 141.8835,
+            "cycles": 293840276
+          }
+        },
+        {
+          "duplicate": {
+            "ms": 123.1118,
+            "cycles": 267218876
+          },
+          "untiled": {
+            "ms": 104.6006,
+            "cycles": 241497678
+          },
+          "clang": {
+            "ms": 119.7352,
+            "cycles": 276058624
+          },
+          "combined": {
+            "ms": 71.5028,
+            "cycles": 152123699
+          }
+        },
+        {
+          "clang": {
+            "ms": 96.4915,
+            "cycles": 221148142
+          },
+          "combined": {
+            "ms": 71.5623,
+            "cycles": 146464851
+          },
+          "duplicate": {
+            "ms": 120.4426,
+            "cycles": 283754279
+          },
+          "untiled": {
+            "ms": 127.8214,
+            "cycles": 289966517
+          }
+        }
+      ]
+    }
+  }
+}

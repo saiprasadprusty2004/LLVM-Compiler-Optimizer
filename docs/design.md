@@ -16,18 +16,33 @@ The [pipeline](../src/pipeline/Pipeline.cpp) uses LLVM's new pass manager. It in
 4. [LICM](../src/passes/LICM.cpp) visits inner loops first. An eligible instruction must be safe even for zero iterations and its operands must dominate the existing preheader terminator. The pass hoists only plain integer addition, subtraction and multiplication. It leaves loads, division and calls inside the loop.
 5. [Dead code elimination](../src/passes/DeadCode.cpp) starts with unused, trivially dead integer instructions. Removing a use can make the producer dead. Calls and memory operations are excluded.
 6. [Strength reduction](../src/passes/StrengthReduction.cpp) rewrites multiplication, unsigned division and unsigned remainder by powers of two greater than one into left shifts, logical right shifts and bit masks. It uses the operand's bit width and skips flagged multiplication, exact division, signed division and signed remainder.
-7. [Loop vectorization](../src/pipeline/Loops.cpp) feeds canonical loops to LLVM's vectorizer. Preparation simplifies control flow, eliminates repeated expressions, rotates loops, moves invariants and normalizes induction variables. LLVM decides whether grouping iterations is legal and profitable. It can emit runtime alias checks and a scalar remainder.
-8. [Loop unrolling](../src/pipeline/Loops.cpp) uses LLVM's O2 unrolling policy with partial unrolling enabled, runtime unrolling disabled and a full unroll limit of 32. It simplifies the resulting instructions and branches. When requested alone this stage prepares loops first.
+7. [Matrix tiling](../src/passes/Tiling.cpp) replaces eligible three-loop products with 4 × 16 register tiles. Each successful replacement counts as one rewrite.
+8. [Loop vectorization](../src/pipeline/Loops.cpp) feeds canonical loops to LLVM's vectorizer. Preparation simplifies control flow, eliminates repeated expressions, rotates loops, moves invariants and normalizes induction variables. LLVM decides whether grouping iterations is legal and profitable. It can emit runtime alias checks and a scalar remainder.
+9. [Loop unrolling](../src/pipeline/Loops.cpp) uses LLVM's O2 unrolling policy with partial unrolling enabled, runtime unrolling disabled and a full unroll limit of 32. It simplifies the resulting instructions and branches. When requested alone this stage prepares loops first.
 
-For stages 7 and 8 the rewrite totals count successful vectorization and unrolling remarks. The reports include the messages. The instruction deltas include preparation and cleanup. Stages 6 through 8 are skipped with `--pipeline five`.
+For stages 8 and 9 the rewrite totals count successful vectorization and unrolling remarks. The reports include the messages. The instruction deltas include preparation and cleanup. Stages 6 through 9 are skipped with `--pipeline five`.
 
 Both the extended pipeline and the standard O2 pipeline get a target machine for native IR. Earlier reports used a target-independent O2 pass builder. A direct Clang O2 build remains a separate comparison because the frontend and pipeline configuration can differ. The larger IR after vectorization includes checks and tail handling. Its instruction count alone cannot predict runtime.
 
 A rewrite counts an instruction replacement, hoist, branch fold or dead instruction deletion. Removing an unreachable block may remove several instructions in one rewrite. The verifier checks IR structure. Runtime checks address behavior on concrete inputs.
 
+## Matrix tiling and native targeting
+
+The tile pass recognizes rectangular, unsigned 32-bit counted loops in row, reduction, column order. It requires constant bounds up to 65,536, a 64-bit index layout and contiguous two-dimensional float arrays with distinct local globals. The row count must be divisible by four and the column count by sixteen. The reduction length can be odd. The left operand can use a cyclic column offset that stays fixed throughout the nest.
+
+The matcher requires a single store updating the same cell as the accumulator load with LLVM fma or fmuladd. It rejects ambiguous aliasing, volatile and atomic operations, strict floating-point functions, conditional stores, unsupported calls and values that escape the nest. The output dimensions and array indexing must agree exactly. An unmatched kernel falls through to the remaining optimizer stages.
+
+The rewrite visits four rows and sixteen columns together. Eight vector accumulators hold the output tile through the reduction. Each step loads two eight-lane vectors from the right matrix and reuses them across all four rows. The replacement preserves each cell's reduction order and the original multiply-add intrinsic. The pass uses unaligned accesses and generates only complete tiles. LLVM chooses how to lower the vectors for the target.
+
+Native mode passes `-march=native` to Clang, uses the host CPU in the LLVM target machine and requests `-mcpu=native` from llc. It applies to all benchmark variants. Imported IR with a different architecture is rejected in this mode. Native IR retains explicit feature constraints. The JSON field `march` records the selected mode.
+
+The integration suite checks a rectangular product with nonzero initial sums against a Python oracle, verifies the cyclic index case and checks that the matcher skips guarded, partial, volatile and overlapping updates.
+
 ## Combined pipeline in v1.2
 
-The combined variant runs stages 1–6, LLVM's target-aware default O2 pipeline, then stages 7–8. Loop preparation belongs to stage 7. LLVM can itself vectorize and unroll during O2. The final two stages only report additional transformations. They use fresh analysis managers because O2 can replace functions. The five-pass benchmark still combines stages 1–5 with O2.
+v1.3 inserts stage 7 before O2. The following describes the v1.2 ordering available with `--no-tiling`.
+
+The combined variant runs stages 1–6, LLVM's target-aware default O2 pipeline, then stages 8–9 in the current numbering. Loop preparation belongs to stage 8. LLVM can itself vectorize and unroll during O2. The final two stages only report additional transformations. They use fresh analysis managers because O2 can replace functions. The five-pass benchmark still combines stages 1–5 with O2.
 
 In the [diffusion loop](../benchmarks/diffusion.cpp), adjacent output cells use overlapping input values. In v1.1, preparing loops before O2 interfered with LLVM's ability to eliminate redundant loads. Moving O2 earlier let the vector loop carry two values across iterations and use three vector loads instead of five. The [experiment](../benchmarks/order/README.md) isolates rotation and induction-variable normalization and includes a control with load partial redundancy elimination disabled. This behavior depends on the loop, target and LLVM version.
 

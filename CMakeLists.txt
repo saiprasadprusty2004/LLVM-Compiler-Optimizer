@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(LLVMCompilerOptimizer VERSION 1.2.0 LANGUAGES C CXX)
+project(LLVMCompilerOptimizer VERSION 1.3.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -29,6 +29,7 @@ add_library(optimizer STATIC
   src/passes/SCCP.cpp
   src/passes/LICM.cpp
   src/passes/StrengthReduction.cpp
+  src/passes/Tiling.cpp
   src/pipeline/Loops.cpp
   src/pipeline/Pipeline.cpp
   src/driver/Driver.cpp
